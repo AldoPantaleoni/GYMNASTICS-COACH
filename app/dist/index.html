@@ -1,0 +1,2627 @@
+<!doctype html>
+<html lang="en" data-theme="graphite">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#242629">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <title>Gymnastics Coach</title>
+  <script>
+'use strict';
+
+(() => {
+  const key = 'gymnastics-coach-appearance';
+  const root = document.documentElement;
+  function apply(theme) {
+    root.classList.add('changing-theme');
+    root.dataset.theme = theme;
+    document.querySelectorAll('[data-theme-choice]').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.themeChoice === theme));
+    });
+    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('changing-theme')));
+  }
+  let initial = 'graphite';
+  try {
+    if (localStorage.getItem(key) === 'ceramic') initial = 'ceramic';
+  } catch { /* The preference still works for the current session. */ }
+  root.dataset.theme = initial;
+  document.addEventListener('DOMContentLoaded', () => {
+    apply(initial);
+    document.querySelectorAll('[data-theme-choice]').forEach(button => {
+      button.addEventListener('click', () => {
+        const theme = button.dataset.themeChoice;
+        apply(theme);
+        try { localStorage.setItem(key, theme); } catch { /* Session only. */ }
+      });
+    });
+  });
+})();
+
+</script>
+  <style>
+/* Theme, type and material tokens. Breakpoints: 1040px compact, 760px stacked, 520px touch. */
+:root {
+  color-scheme: dark;
+  --color-background:#242629; --color-surface:#292c30; --color-surface-secondary:#1e2023;
+  --color-surface-recessed:#191c1d; --color-surface-raised:#303438;
+  --color-text-primary:#f0f0ee; --color-text-secondary:#a5a8ad; --color-muted:#a0a4a9;
+  --color-accent:#62b88a; --color-accent-hover:#78c99c; --color-accent-pressed:#4b9d73;
+  --color-deep-green:#286749; --color-selected:#263d32; --color-on-accent:#14271d;
+  --color-highlight:#3d4146; --color-shadow:#111214; --color-border:#383c40; --color-divider:#414449;
+  --color-control-border:#70767b; --color-error:#f3a09b; --color-error-line:#ad6864;
+  --color-error-surface:#33292a; --color-warning:#e5c48e; --color-focus:var(--color-accent-hover);
+  --color-preview-graphite:#292c30; --color-preview-ceramic:#e7e8ea;
+  --shadow-raised:inset 0 1px 0 var(--color-highlight), 1px 2px 3px #11121466;
+  --shadow-recessed:inset 2px 2px 4px #1112148c, inset -1px -1px 2px #ffffff08;
+  --font-primary:Geist,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  --font-technical:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --type-label:.75rem; --type-small:.8125rem; --type-body:.9375rem; --type-section:1.1875rem;
+  --type-title:clamp(1.625rem,3vw,2rem); --type-score:clamp(1.75rem,3vw,2.25rem);
+  --weight-medium:550; --weight-strong:650;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px;
+  --s8:32px; --s12:48px; --s16:64px;
+  --radius-control:6px; --radius-panel:10px; --radius-small:4px;
+  --line:1px solid var(--color-divider); --control-line:1px solid var(--color-control-border);
+  --motion:150ms ease; --rail:clamp(192px,19vw,288px); --gutter:clamp(16px,3vw,48px);
+  --control-h:40px;
+}
+:root[data-theme="ceramic"] {
+  color-scheme:light;
+  --color-background:#e7e8ea; --color-surface:#e7e8ea; --color-surface-secondary:#dfe1e4;
+  --color-surface-recessed:#d7dadd; --color-surface-raised:#ecedef;
+  --color-text-primary:#242629; --color-text-secondary:#51565d; --color-muted:#555b61;
+  --color-accent:#286749; --color-accent-hover:#347d5b; --color-accent-pressed:#1f533a;
+  --color-selected:#dce9e1; --color-on-accent:#fff; --color-focus:#20583e;
+  --color-highlight:#fff; --color-shadow:#bec2c7; --color-border:#cdd0d4; --color-divider:#c6c9cd;
+  --color-control-border:#777d80; --color-error:#8f2d31; --color-error-line:#a75859;
+  --color-error-surface:#f1e4e3; --color-warning:#744e17;
+  --shadow-raised:inset 0 1px 0 var(--color-highlight), 1px 2px 3px #a5aab266;
+  --shadow-recessed:inset 2px 2px 4px #a5aab259, inset -1px -1px 2px #ffffffbf;
+}
+*,*::before,*::after {box-sizing:border-box}
+body {margin:0;min-height:100vh;min-height:100dvh;background:var(--color-background);color:var(--color-text-primary);font:400 var(--type-body)/1.45 var(--font-primary);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p {margin:0}
+h1 {font-size:var(--type-title);letter-spacing:-.043em;font-weight:var(--weight-strong);line-height:1.15;overflow-wrap:anywhere}
+h2,h3 {font-size:var(--type-section);letter-spacing:-.023em;font-weight:var(--weight-strong)}
+button,input,select {font:inherit;color:inherit}
+button {border:var(--control-line);background:var(--color-surface-raised);border-radius:var(--radius-control);box-shadow:var(--shadow-raised);min-height:var(--control-h);padding:var(--s2) var(--s4);cursor:pointer;font-size:var(--type-small);font-weight:var(--weight-strong);transition:background var(--motion),box-shadow var(--motion),transform var(--motion)}
+button:hover {background:var(--color-highlight)}
+button:active {transform:translateY(1px);box-shadow:var(--shadow-recessed)}
+button.primary {color:var(--color-on-accent);background:var(--color-accent);border-color:var(--color-accent)}
+button.primary:hover {background:var(--color-accent-hover)}
+button.primary:active {background:var(--color-accent-pressed)}
+:focus-visible {outline:2px solid var(--color-focus);outline-offset:3px}
+input:not([type="checkbox"]),select {min-width:0;width:100%;height:var(--control-h);border:var(--control-line);border-radius:var(--radius-control);padding:0 var(--s3);background:var(--color-surface-recessed);box-shadow:var(--shadow-recessed);font-size:var(--type-small)}
+input::placeholder {color:var(--color-muted);opacity:1}
+select {cursor:pointer;text-overflow:ellipsis}
+input[type="date"],output,.file-info,.kicker,.field label,.element-label,.score-box,.floor-card-head,.apparatus-code,.reference-table th,.reference-table td:not(:first-child) {font-family:var(--font-technical);font-variant-numeric:tabular-nums}
+input[type="checkbox"] {width:16px;height:16px;margin:0;accent-color:var(--color-accent);flex:none}
+:disabled {color:var(--color-muted);border-style:dashed;box-shadow:none;cursor:default}
+button[aria-busy="true"] {cursor:progress;box-shadow:var(--shadow-recessed)}
+.skip {position:absolute;left:var(--s4);top:var(--s2);transform:translateY(-160%);background:var(--color-surface);color:var(--color-text-primary);padding:var(--s2);z-index:2}
+.skip:focus {transform:none}
+.masthead,.project-bar {display:flex;align-items:center;justify-content:space-between;gap:var(--s4);padding:var(--s3) var(--gutter);border-bottom:var(--line)}
+.masthead {background:var(--color-surface-secondary);min-height:64px}
+.brand {display:flex;align-items:center;gap:var(--s3);font-size:1.1875rem;font-weight:700;letter-spacing:-.05em}
+.brand-mark {display:flex;gap:3px;align-items:end;transform:skewX(-19deg);padding:0 var(--s1);color:var(--color-accent)}
+.brand-mark i {width:5px;height:20px;background:currentColor}
+.brand-mark i:first-child {height:10px}.brand-mark i:nth-child(2){height:15px}
+.theme-switch,.apparatus-tabs {display:flex;align-items:center;gap:var(--s1)}
+.theme-switch {border:1px solid var(--color-divider);background:var(--color-surface-recessed);box-shadow:var(--shadow-recessed);border-radius:var(--radius-control);padding:2px}
+.theme-switch button,.apparatus-tabs button {display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:32px;box-shadow:none;background:transparent;color:var(--color-text-secondary);border:1px solid transparent;padding:var(--s1) var(--s3)}
+.theme-switch button[aria-pressed="true"],.apparatus-tabs button[aria-pressed="true"] {background:var(--color-selected);border-color:var(--color-accent);color:var(--color-text-primary);box-shadow:var(--shadow-recessed)}
+.theme-switch i {width:10px;height:10px;border:1px solid var(--color-control-border);background:var(--color-preview-graphite);border-radius:2px}
+.theme-switch button:last-child i {background:var(--color-preview-ceramic)}
+.project-bar {background:var(--color-surface);padding-block:var(--s2)}
+.actions {display:flex;flex-wrap:wrap;gap:var(--s2)}
+.file-info {min-width:0;display:flex;align-items:center;gap:var(--s3);font-size:var(--type-small);color:var(--color-text-secondary)}
+#projectStatus {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.privacy-note {padding:var(--s2) var(--gutter);background:var(--color-selected);border-bottom:var(--line);font-size:var(--type-small);color:var(--color-text-secondary)}
+.privacy-note strong {color:var(--color-text-primary)}
+.file-symbol {width:13px;height:16px;border:1px solid currentColor;border-radius:2px;position:relative;flex:none}
+.file-symbol::after {content:"";position:absolute;left:2px;right:2px;bottom:3px;height:4px;border-block:1px solid currentColor}
+.layout {display:grid;grid-template-columns:var(--rail) minmax(0,1fr);min-height:calc(100vh - 122px)}
+.roster {background:var(--color-surface-secondary);border-right:var(--line);padding:var(--s8) var(--s4)}
+.section-head {display:flex;align-items:center;justify-content:space-between;gap:var(--s2)}
+.section-head output {font-size:var(--type-small);color:var(--color-text-secondary)}
+.roster-add {margin:var(--s4) 0;width:100%;text-align:left}
+.roster-add span {color:var(--color-accent);font:var(--weight-strong) 1rem var(--font-technical);margin-right:var(--s2)}
+.cardrow {display:flex;align-items:center;border-bottom:1px solid var(--color-divider)}
+.cardrow:has(.active) {background:var(--color-selected);box-shadow:inset 3px 0 var(--color-accent)}
+.cardpick,.del-card {background:transparent;box-shadow:none;border:0;border-radius:0}
+.cardpick {flex:1;min-width:0;padding:var(--s3);text-align:left;overflow-wrap:anywhere;font-size:var(--type-body)}
+.cardpick small {display:block;margin-top:var(--s1);font:400 var(--type-small)/1.4 var(--font-primary);color:var(--color-text-secondary)}
+.cardpick.active {font-weight:700}
+.del-card {font-size:1.125rem;padding:var(--s2);min-width:32px;color:var(--color-text-secondary)}
+.del-card:hover,.del-card:focus-visible {color:var(--color-error);background:var(--color-error-surface)}
+#workspace {min-width:0;max-width:1600px;width:100%;margin-inline:auto;padding:var(--s8) var(--gutter) var(--s12)}
+.page-head {padding-bottom:var(--s5);border-bottom:var(--line);margin-bottom:var(--s5)}
+.kicker,.field label,.element-label,.score-box small,.reference-table th {font-size:var(--type-label);line-height:1.4;letter-spacing:.065em;text-transform:uppercase;font-weight:var(--weight-medium);color:var(--color-text-secondary)}
+.kicker {margin-bottom:var(--s2)}
+.profile-grid {display:grid;grid-template-columns:1.5fr .8fr 1fr 1.2fr;gap:var(--s3)}
+.field {min-width:0}.field label {display:block;margin-bottom:var(--s2)}
+.apparatus-picker {padding-block:var(--s6);border-bottom:var(--line)}
+.apparatus-options {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--s2);margin-top:var(--s3)}
+.apparatus-option {display:flex;align-items:center;gap:var(--s2);padding:var(--s2) var(--s3);min-height:var(--control-h);border:var(--control-line);border-radius:var(--radius-control);box-shadow:var(--shadow-raised);background:var(--color-surface-raised);font-size:var(--type-small);cursor:pointer;line-height:1.25}
+.apparatus-option:has(:checked) {background:var(--color-selected);border-color:var(--color-accent);box-shadow:var(--shadow-recessed);font-weight:var(--weight-strong)}
+.apparatus-option:hover {border-color:var(--color-text-secondary)}
+.apparatus-option:focus-within {outline:2px solid var(--color-focus);outline-offset:2px}
+.exercise-heading {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s3);margin-block:var(--s6) var(--s4)}
+.apparatus-tabs {flex-wrap:wrap}
+.apparatus-tabs button {border-radius:var(--radius-small);border-color:var(--color-control-border)}
+.apparatus-tabs button:hover,.theme-switch button:hover {color:var(--color-text-primary)}
+.status,.notice,.empty,.element-caption {color:var(--color-text-secondary);font-size:var(--type-small)}
+.empty,.notice,.element-caption {padding-block:var(--s3)}
+.empty-start {display:flex;align-items:center;justify-content:space-between;gap:var(--s4);border-left:3px solid var(--color-accent);padding:var(--s5);background:var(--color-surface);margin-bottom:var(--s8)}
+.empty-start p {margin-top:var(--s1);color:var(--color-text-secondary)}
+.reference-table {border-collapse:collapse;width:100%;margin-top:var(--s3);text-align:left}
+.reference-table th,.reference-table td {border-bottom:var(--line);padding:var(--s3) var(--s2)}
+.reference-table td {font-weight:var(--weight-medium)}
+.reference-table td:not(:first-child),.reference-table th:not(:first-child) {text-align:right}
+.reference-table td:not(:first-child) {font-size:var(--type-small)}
+.apparatus-code {display:inline-block;width:3ch;color:var(--color-text-secondary);font-size:var(--type-label);margin-right:var(--s3)}
+#exercisePanel {min-width:0}
+#exercisePanel.missing-groups {border-left:3px solid var(--color-error-line);background:var(--color-error-surface);padding:var(--s4);border-radius:0 var(--radius-control) var(--radius-control) 0}
+.score-strip {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--color-surface-recessed);box-shadow:var(--shadow-recessed);border:1px solid var(--color-border);border-radius:var(--radius-panel);padding:var(--s3) 0}
+.score-box {display:grid;align-content:center;gap:var(--s1);padding:0 var(--s4)}
+.score-box+.score-box {border-left:var(--line)}
+.score-box strong {font-size:var(--type-score);font-weight:var(--weight-medium);letter-spacing:-.065em;line-height:1.15}
+.score-box.base-d-score strong {color:var(--color-accent)}
+.group-error,.incomplete-tag {display:flex;align-items:baseline;gap:var(--s2);font-size:var(--type-small);margin-top:var(--s2)}
+.group-error {color:var(--color-error);font-weight:var(--weight-strong)}
+.group-error::before {content:"!";font:700 var(--type-small) var(--font-technical);border:1px solid currentColor;border-radius:2px;padding:0 var(--s1)}
+.incomplete-tag {color:var(--color-warning)}
+.floor-grid {margin-top:var(--s4);border-top:var(--line)}
+.floor-card {display:grid;grid-template-columns:minmax(92px,.55fr) minmax(0,1fr) minmax(0,2fr);align-items:end;gap:var(--s1) var(--s3);padding:var(--s3) 0;border-bottom:var(--line)}
+.floor-card-head {grid-column:1;grid-row:1/3;align-self:center;display:grid;gap:var(--s1);font-size:var(--type-label)}
+.floor-card-head strong {font-family:var(--font-primary);font-size:var(--type-small)}
+.floor-card-head span {color:var(--color-text-secondary)}
+.floor-card label {grid-row:1}
+.floor-card select {grid-row:2}
+.floor-card .status,.floor-card .element-caption {grid-column:2/-1;padding:0;overflow-wrap:anywhere}
+.floor-card:has(>select:only-of-type) select {grid-column:2/-1}
+.vault-settings {display:flex;align-items:center;flex-wrap:wrap;gap:var(--s3)}
+.vault-settings h2 {margin-right:auto}
+@media (max-width:1040px) {
+  .apparatus-options {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .profile-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .floor-card {grid-template-columns:minmax(72px,.48fr) minmax(0,1fr) minmax(0,1.5fr)}
+}
+@media (pointer:coarse) {
+  :root {--control-h:46px}
+  .theme-switch button,.apparatus-tabs button {min-height:44px}
+  input[type="checkbox"] {width:20px;height:20px}
+}
+@supports (padding: env(safe-area-inset-top)) {
+  .masthead {padding-top:max(var(--s3),env(safe-area-inset-top))}
+  #workspace {padding-bottom:max(var(--s12),env(safe-area-inset-bottom))}
+}
+@media (max-width:900px) {
+  :root {--control-h:44px}
+  .layout {display:block}
+  .roster {padding:var(--s4) var(--gutter);border-right:0;border-bottom:var(--line)}
+  .roster-top {display:flex;align-items:center;justify-content:space-between;gap:var(--s3)}
+  .roster-add {width:auto;margin:0}
+  .section-head {gap:var(--s3)}
+  #gymnastList {max-height:180px;overflow:auto;margin-top:var(--s2)}
+  .del-card {min-width:44px}
+  #workspace {padding-top:var(--s6)}
+  .theme-switch button,.apparatus-tabs button {min-height:44px}
+}
+@media (max-width:520px) {
+  .masthead,.project-bar {gap:var(--s2)}
+  .masthead {padding-inline:var(--s3)}
+  .theme-switch button {font-size:var(--type-label);padding:var(--s1) var(--s2)}
+  .brand {font-size:1rem;gap:var(--s2)}
+  .project-bar {align-items:stretch;flex-direction:column}
+  .actions {display:grid;grid-template-columns:1.5fr 1fr 1fr}
+  .actions button {padding-inline:var(--s2)}
+  .score-strip,.apparatus-options {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .score-box {padding:var(--s2) var(--s3)}
+  .score-box:nth-child(odd) {border-left:0}
+  #exercisePanel.missing-groups {padding:var(--s3)}
+  .floor-card {grid-template-columns:minmax(0,1fr);gap:var(--s1)}
+  .floor-card .floor-card-head,.floor-card label,.floor-card select,.floor-card .status,.floor-card .element-caption,.floor-card:has(>select:only-of-type) select {grid-column:1;grid-row:auto}
+  .floor-card-head {display:flex;justify-content:space-between;margin-bottom:var(--s2)}
+  .floor-card select+label {margin-top:var(--s2)}
+  .empty-start {display:grid}.empty-start button {justify-self:start}
+  .reference-table th,.reference-table td {padding-inline:var(--s1)}
+  .apparatus-code {margin-right:var(--s1)}
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after {transition:none!important;scroll-behavior:auto!important}
+  button:active {transform:none}
+}
+
+/* A change of appearance applies the whole palette in one frame. */
+:root.changing-theme *, :root.changing-theme *::before, :root.changing-theme *::after {
+  transition: none !important;
+}
+/* Keep the score and more of the exercise visible on laptop displays. */
+@media (min-width: 761px) {
+  #workspace { padding-top: var(--s6); }
+  .page-head { padding-bottom: var(--s4); margin-bottom: var(--s4); }
+  .apparatus-picker { padding-block: var(--s4); }
+  .exercise-heading { margin-block: var(--s4) var(--s3); }
+  .floor-card { padding-block: var(--s2); }
+  .floor-card select { height: 36px; }
+}
+
+.floor-score-strip {grid-template-columns:repeat(6,minmax(0,1fr))}
+.floor-connection {display:flex;align-items:center;flex-wrap:wrap;gap:var(--s2);padding:var(--s2) 0;border-bottom:var(--line)}
+.floor-connection button {min-height:44px}
+.connection-result {font-family:var(--font-technical);font-size:var(--type-label);color:var(--color-text-secondary)}
+.floor-balance {display:grid;gap:var(--s2);margin-top:var(--s4)}
+@media (min-width:521px) and (max-width:1100px) {
+  .floor-score-strip {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .floor-score-strip .score-box {padding-block:var(--s2)}
+  .floor-score-strip .score-box:nth-child(4) {border-left:0}
+}
+@media (max-width:520px) {.floor-score-strip {grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pommel-combination {display:grid;gap:var(--s3);padding:var(--s3) 0;border-bottom:var(--line)}
+.pommel-steps {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3)}
+.pommel-steps>div {display:grid;gap:var(--s2)}
+@media (max-width:520px) {.pommel-steps {grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+  <a class="skip" href="#workspace">Skip to athlete workspace</a>
+  <header class="masthead">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Gymnastics Coach</div>
+    <div class="theme-switch" role="group" aria-label="Appearance">
+      <button data-theme-choice="graphite" aria-label="Graphite Dark" title="Graphite Dark"><i aria-hidden="true"></i>Graphite</button>
+      <button data-theme-choice="ceramic" aria-label="Ceramic Light" title="Ceramic Light"><i aria-hidden="true"></i>Ceramic</button>
+    </div>
+  </header>
+  <div class="project-bar">
+    <div class="file-info"><span class="file-symbol" aria-hidden="true"></span><span id="projectStatus">Unsaved local project</span></div>
+    <div class="actions" aria-label="Project files" role="group">
+      <button id="openProject">Open project…</button>
+      <button id="saveAs">Save as…</button>
+      <button class="primary" id="saveProject">Save</button>
+    </div>
+  </div>
+  <aside class="privacy-note" id="privacyNote" aria-label="Data storage information">
+    <strong>Your data stays on this device.</strong> It is stored in this browser and is not uploaded or synced. Export a backup before changing device or clearing browser data.
+  </aside>
+  <div class="layout">
+    <aside class="roster" aria-labelledby="rosterHeading">
+      <div class="roster-top"><div class="section-head"><h2 id="rosterHeading">Athletes</h2><output id="athleteCount" aria-label="Number of athletes">0</output></div>
+      <button id="addGymnast" class="roster-add"><span aria-hidden="true">+</span> Add athlete</button></div>
+      <nav id="gymnastList" aria-label="Athlete list"></nav>
+    </aside>
+    <main id="workspace" tabindex="-1">
+      <div class="page-head"><p class="kicker" id="contextLabel">Men’s artistic gymnastics</p><h1 id="workspaceTitle">Athlete workspace</h1></div>
+      <div id="editor"></div>
+    </main>
+  </div>
+  <!-- pommel.js -->
+<script>
+'use strict';
+const POMMEL_GROUPS = {I:'Single leg swings and scissors',II:'Circles and flairs, spindles, handstands, Kehrswings, Russian wendeswings, flops and combined elements',III:'Travel type elements',IV:'Dismounts'};
+const POMMEL_ROWS = `
+I|0.1|1|Scissor forward
+I|0.1|7|Scissor forward with ½ turn
+I|0.1|25|Scissor backward
+I|0.1|31|Scissor backward with ½ turn
+I|0.2|2|Scissor forward with travel sideways, also with ½ turn
+I|0.2|8|Double scissor forward (¼ turn forward and ¼ turn backward)
+I|0.2|20|Leg cut or undercut backward through handstand and lower to support with straddle legs
+I|0.2|26|Scissor backward with travel sideways, also with ½ turn
+I|0.2|32|Double scissor backward (¼ turn forward and ¼ turn backward)
+I|0.3|3|Scissor forward with hop sideways from one end to the other (3/3)
+I|0.3|9|Double scissor forward (¼ turn forward and ¼ turn backward) with travel sideways
+I|0.3|15|Double scissor forward with travel sideways through handstand (Stepanyan)
+I|0.3|27|Scissor backward with hop sideways from one end to the other (1–2 to 4–5)
+I|0.3|39|Swing backward with ¼ turn through handstand on one pommel, also with ¼ turn after, lower to support with straddle legs, with legs changing
+I|0.4|10|Double scissor forward sideways from one end to the other (3/3) (Mikulak)
+I|0.4|22|Scissor forward with ¼ turn through handstand on one pommel, lower to support with straddle legs on the other arm, with legs changing (Li Ning / Bryan)
+II|0.1|1|Any circle or flair in side support (Thomas)
+II|0.1|7|Circles in cross support frontways on end
+II|0.1|13|Circles in cross support rearways on end
+II|0.1|25|Any ¼ spindle
+II|0.1|55|Double rear (Kehr)
+II|0.1|73|Schwabenflank
+II|0.1|79|Wendeswing forward with ½ turn to front support on the end
+II|0.1|85|Russian wendeswing 180° or 270°
+II|0.1|91|Russian wendeswing 360° or 540°
+II|0.1|97|Russian wendeswing 180° or 270° on the leather, also with travel
+II|0.1|103|Russian wendeswing 360° or 540° on the leather
+II|0.2|2|Circle in side support outside or between pommels
+II|0.2|8|Circles in cross support on 1 pommel, from or to ¼ turn forward
+II|0.2|14|Circles in cross support between the pommels
+II|0.2|26|Any ½ spindle (Keikha 2)
+II|0.2|38|Direct Stöckli A (DSA) on the pommels or pommel between hands
+II|0.2|44|Direct Stöckli B (DSB)
+II|0.2|56|Kehr with 270° turn on 1 pommel, cross to side support (Sohn technique)
+II|0.2|62|Direct Tramlot
+II|0.2|68|Reverse Stöckli 180°, or 270° from one pommel, in one circle
+II|0.2|74|Czechkehre on the pommels or pommel between hands
+II|0.2|92|Russian wendeswing 720° or 900°
+II|0.2|104|Russian wendeswing 720° or 900° on the leather
+II|0.2|110|Russian wendeswing 180° or 270° on 1 pommel or between pommels
+II|0.3|51|Flair or circle through handstand and lower to flair or circle (Tippelt)
+II|0.3|57|Kehr with 270° turn on 1 pommel, side to cross support (Bertoncelj)
+II|0.3|69|Reverse Stöckli with 270° turn from 2 pommels to cross support on 1 pommel (Bezugo technique, Davtyan)
+II|0.3|93|Russian wendeswing 1080° or more
+II|0.3|105|Russian wendeswing 1080° or more on the leather
+II|0.3|111|Russian wendeswing 360° or 540° on 1 pommel or between pommels
+II|0.4|28|Side support, 1/1 spindle with legs straddled inside, max 2 circles
+II|0.4|34|Any 1/1 spindle within max 2 circles on the end (Magyar)
+II|0.4|40|Direct Stöckli A outside pommels (Keikha 3 / Keikha 6)
+II|0.4|52|Flair with hop travel backward through handstand, lower to circles or flairs
+II|0.4|58|Kehr with 1/1 turn on 1 pommel (Sohn)
+II|0.4|76|Czechkehre outside pommels (Pinheiro)
+II|0.4|112|Russian wendeswing 720° or 900° on 1 pommel or between pommels
+II|0.5|29|Side support 1/1 spindle to the other side and return, max 2 flairs or circles (Eichorn)
+II|0.5|35|1/1 spindle with legs straddled or together on the pommels, max 2 circles (Berki)
+II|0.5|71|Reverse Stöckli with 360° turn on 1 pommel (Bezugo)
+II|0.5|113|Russian wendeswing 1080° or more on 1 pommel or between pommels
+II|0.6|30|Any 1/1 spindle with both pommels between hands, flair or circle (Keikha 1 / 5)
+II|0.6|36|Cross support, 1/1 spindle with hands between pommels, max 2 circles (Mousichidis)
+II|0.6|54|Reverse Stöckli, DSA or pommel circle through handstand, 3/3 travel, 360° turn to flairs (Busnari)
+II|0.6|66|Bertoncelj to Davtyan on one pommel (Manukyan)
+II|0.7|60|Bertoncelj to Busnari (Moore)
+III|0.1|1|Circles with any travel in side support (1/3), also with ¼ turn
+III|0.1|37|Travel backward in cross support from one horse part or pommel to another (1/3)
+III|0.2|2|Circles with any travel in side support (3/3)
+III|0.2|8|Circles with any hop travel in side support (1/3)
+III|0.2|14|Travel forward or backward with ¼ spindle to side support on 2 pommels
+III|0.2|32|Travel forward in cross support (1/2 or 2/3)
+III|0.2|38|Travel backward in cross support (1/2 or 2/3)
+III|0.3|3|Any travel in side support (3/3), hands between pommels
+III|0.3|9|Circles with any hop travel twice in side support (3/3)
+III|0.3|15|All travels with ½ spindle in side support
+III|0.3|33|Travel forward in cross support on leather, pommel, pommel, leather (3/3)
+III|0.3|39|Travel backward in cross support on leather, pommel, pommel, leather (3/3)
+III|0.3|57|Russian wendeswing forward from 1 pommel to the other end without support on or between pommels (Tong Fei)
+III|0.3|75|Reverse Stöckli from cross support on end to the far pommel (Romero)
+III|0.4|4|Any travel in side support (3/3) over both pommels, also with hop
+III|0.4|22|Travel forward 3/3 with ½ spindle from one pommel over the other (Nin Reyes / Titov)
+III|0.4|34|Any other travel forward in cross support to the other end (3/3) (Magyar)
+III|0.4|40|Any other travel backward in cross support to the other end (3/3) (Sivado)
+III|0.4|46|Kehre forward, reverse Stöckli, Kehre forward (Moguilny)
+III|0.4|52|Kehre backward, Kehre forward, Kehre backward (Belenki)
+III|0.4|58|Russian wendeswing forward from support on end to the other end without support on or between pommels (Tong Fei)
+III|0.4|64|From support 1-2, 3/3 travel in Russian type wendeswing with 630° or more turning (Wu Guonian)
+III|0.4|70|Any Russian wendeswing with 360° turn and 3/3 travel (Roth)
+III|0.4|76|Reverse Stöckli from cross support on one end to the other (Abu Alsoud)
+III|0.5|11|From side support beside the pommel, hop over 2 pommels to front support on other end (Yamawaki)
+III|0.5|17|End-to-end side travel with 2 × ½ spindle
+III|0.5|23|Travel 3/3 over both pommels with ½ spindle (Nin Reyes 2 / Keikha 4)
+III|0.5|29|Any 3/3 travel in flairs with 1/1 spindle inside 2 circles (Urzica 2 / Burkhart)
+III|0.5|35|Travel forward in cross support over both pommels, also with hop (Driggs)
+III|0.5|41|Travel backward in cross support over both pommels, also with hop (Kurbanov / Reid)
+III|0.5|59|Russian wendeswing with 360° or more over both pommels, on the leather from cross support (Vammen)
+III|0.5|65|Any 3/3 travel in Russian type wendeswing with 720° or more turning with two hands between pommels (Wu Guonian)
+IV|0.1|1|On the end, Wende from circle, also Russian 180° or 270° to Wende
+IV|0.1|7|On the end, Russian wendeswing 360° or 540°
+IV|0.1|13|From side support, wendeswing forward with ½ turn to support followed by Wende
+IV|0.2|2|Chaguinian to Wende
+IV|0.2|8|On the end, Russian wendeswing 720° or 900°
+IV|0.2|20|Circle or flair through handstand, also with ¾ turn, with or without travel
+IV|0.3|9|On the end, Russian wendeswing 1080° or more
+IV|0.3|15|DSA, reverse Stöckli or circle on one pommel through handstand
+IV|0.3|21|Circle or flair with hop travel backward through handstand
+IV|0.4|4|From side support on end, circle or flair to handstand and travel 3/3 with 450° or more turn (Kolyvanov)
+IV|0.4|10|From pommels, circle with ¼ turn to Russian wendeswing 270° on one pommel to handstand (Dolidze)
+IV|0.4|16|DSA with hop backward through handstand on the other end (Jessen / Loos)
+IV|0.4|22|180° Russian from one end of the horse to the other end through handstand to dismount, or Bertoncelj through handstand to dismount (Targhetta)
+IV|0.5|5|DSA to handstand 3/3 with 450° or more turn
+`.trim().split('\n').map(line=>{const [group,value,number,name]=line.split('|');return {group,value:Number(value),number:Number(number),name,letter:'ABCDEFGHIJ'[Math.round(Number(value)*10)-1]}});
+
+</script>
+  <!-- vault.js -->
+<script>
+'use strict';
+const VAULT_GROUPS = {I:'Single salto vaults with complex twists',II:'Handspring salto vaults with or without simple twists, and all double salto fwd.',III:'Handspring sideways and Tsukahara vaults with or without simple twists, and all double salto bwd.',IV:'Round off entry and single salto vaults with complex twists'};
+const VAULT_ROWS = `
+I|101|2.4|Hdspr. tucked 1/2t. (Cuervo t.)
+I|102|2.8|Hdspr. tucked 1/1t. (Cuervo t. w. 1/2t.)
+I|103|3.2|Hdspr. tucked 3/2t. (Kroll)
+I|104|3.6|Hdspr. tucked 2/1t. (Canbas)
+I|107|2.8|Hdspr. piked (Cuervo p.)
+I|108|3.2|Hdspr. piked 1/1t.
+I|109|3.6|Hdspr. piked 3/2t.
+I|113|3.6|Hdspr. str. 1/2t. (Cuervo str.)
+I|114|4.0|Hdspr. str. 1/1t. (Cuervo str. 1/2t.)
+I|115|4.4|Hdspr. str. 3/2t. (Lou Yun)
+I|116|4.8|Hdspr. str. 2/1t. (Cuervo str. 3/2t.)
+I|117|5.2|Hdspr. str. 5/2t. (Yeo 2)
+I|118|5.6|Hdspr. str. 3/1t. (Yang Hak Seon)
+I|119|2.4|Tsuk. tucked 1/1t. (Kasamatsu)
+I|120|2.8|Tsuk. tucked 3/2t.
+I|121|3.2|Tsuk. tucked 2/1t. (Barbieri)
+I|122|3.6|Tsuk. tucked 5/2t.
+I|125|3.6|Tsuk. str. 1/1t.
+I|126|4.0|Tsuk. str. 3/2t.
+I|127|4.4|Tsuk. str. 2/1t. (Akopian)
+I|131|4.8|Tsuk. str. 5/2t. (Driggs)
+I|132|5.2|Tsuk. str. 3/1t. (Lopez)
+I|133|5.6|Tsuk. str. 7/2t. (Yonekura)
+II|201|1.2|Handspring
+II|202|1.4|Hdspr. 1/2t.
+II|203|1.6|Hdspr. 1/1t.
+II|204|1.8|Hdspr. 3/2t.
+II|205|2.0|Hdspr. 2/1t.
+II|206|2.2|Hdspr. 5/2t. (Tsygnkov)
+II|207|2.0|Hdspr. tucked
+II|213|2.4|Hdspr. piked
+II|219|3.2|Hdspr. str.
+II|225|4.8|Hdspr. dbl. salto (Roche)
+II|226|5.2|Roche 1/2t. (Dragulescu)
+II|228|5.2|Hdspr. 1/2t. bwd. (Zimmerman)
+II|231|5.2|Hdspr. dbl. piked (Blanik)
+II|232|5.6|Dragulescu piked (RI Se Gwang 2)
+III|301|1.2|Hdspr. sw. 1/4t.
+III|302|1.4|Hdspr. 3/4t.
+III|303|1.6|Hdspr. sw. 5/4t.
+III|307|1.8|Tsuk. tucked (Tsukahara)
+III|308|2.0|Tsuk. piked
+III|309|2.0|Tsuk. tucked 1/2t.
+III|313|2.8|Tsuk. str.
+III|314|3.2|Tsuk. str. 1/2t.
+III|319|4.8|Tsuk. dbl. tucked (Yeo)
+III|320|5.2|Tsuk. dbl. piked (Lu Yu Fu)
+III|321|5.6|Tsuk. dbl. 1/1t. (Ri Se Gwang)
+IV|401|2.4|Yur. tucked 1/1t.
+IV|402|2.8|Yur. tucked 3/2t.
+IV|403|3.2|Yur. tucked 2/1t.
+IV|404|3.6|Yur. tucked 5/2t.
+IV|405|3.6|Yur. str. 1/1t.
+IV|406|4.0|Yur. str. 3/2t.
+IV|407|4.4|Yur. str. 2/1t.
+IV|408|4.8|Yur. str. 5/2t. (Shewfelt)
+IV|409|5.2|Yur. str. 3/1t. (Shirai, KIM Hee Hoon)
+IV|410|5.6|Yur. str. 7/2t. (Shirai 2)
+IV|413|2.6|Rou. off, 1/2t. tucked 1/2t.
+IV|414|3.0|Rou. off, 1/2t. piked 1/2t. (Nemov)
+IV|415|3.8|Rou. off, 1/2t. str. 1/2t. (Hutcheon)
+IV|416|4.2|Rou. off, 1/2t. str. 1/1t.
+IV|417|4.6|Rou. off, 1/2t. str. 3/2t.
+IV|419|5.0|Rou. off, 1/2t. str. 2/1t.
+IV|420|5.4|Rou. off, 1/2t. str. 5/2t. (Li Xiao Peng)
+V|501|1.2|Rou. off, hdspr. bwd.
+V|502|1.4|Rou. off, hdspr. bwd. 1/2t.
+V|503|1.6|Rou. off, hdspr. bwd. 1/1t.
+V|507|1.8|Rou. off, tucked salto (Yurchenko)
+V|508|2.0|Yur. tucked 1/2t.
+V|509|2.0|Yur. piked
+V|510|2.8|Yur. str.
+V|511|3.2|Yur. str. 1/2t.
+V|513|1.4|Rou. off, 1/2t. hdspr.
+V|514|1.6|Rou. off, 1/2t. hdspr. 1/2t.
+V|515|1.8|Rou. off, 1/2t. hdspr. 1/1t.
+V|516|2.2|Rou. off, 1/2t. tucked
+V|517|2.6|Rou. off, 1/2t. piked
+V|518|3.4|Rou. off, 1/2t. str.
+V|519|4.8|Yur. dbl. tucked (Melissanidis)
+V|520|5.2|Yur. dbl. piked (Yang Wei)
+V|521|5.0|Rou. off, 1/2t. dbl. salto
+V|522|5.6|Yur. salto bwd tucked 1/1t. (Olfati)
+`.trim().split('\n').map(line=>{const [sourceGroup,number,value,name]=line.split('|');return {sourceGroup,group:sourceGroup==='V'?'IV':sourceGroup,number:Number(number),value:Number(value),name}});
+
+</script>
+  <!-- renderer.js -->
+<script>
+'use strict';
+
+// Rings catalog: FIG MAG 2025–2028, supplied screenshots, PDF pages 64–80.
+const RINGS_GROUPS = {
+  I: 'Kip and swing elements & swings through or to handstand',
+  II: 'Strength elements and hold elements (2 sec.)',
+  III: 'Swing to strength hold elements (2 sec.)',
+  IV: 'Dismounts'
+};
+const RINGS_ROWS = `I|A|1|Uprise forward to support
+I|A|7|From any support scale, swallow or swing backward in support, roll forward to backward swing in hang
+I|B|8|Uprise forward and counter salto forward to backward swing in hang (Chechi)
+I|A|19|From hang, felge upward to support
+I|B|20|Swing forward through handstand
+I|C|21|Tucked double salto backward to hang (Guczoghy)|junior
+I|D|22|Piked or straight double salto backward to hang|junior
+I|A|25|Dislocate backward piked or straight
+I|A|31|Uprise backward to support
+I|B|32|Uprise backward straight through handstand
+I|A|37|Inlocate piked or straight
+I|B|38|Backward swing to salto forward piked to support (Honma)
+I|C|39|Honma straight
+I|A|43|Slow inlocate from hang
+I|B|44|Double salto forward tucked to hang (Yamawaki)
+I|C|45|Double salto forward piked or straight to hang (Jonasson)
+I|A|49|Kip to support
+I|A|55|Back kip with bent arms to support
+I|B|56|Back kip to support
+I|A|61|Forward swing to swing backward in hang
+I|C|63|Backward swing, salto piked to support
+I|A|67|From support or cross, felge backward piked or straight with bent arms to support
+I|B|74|Back kip or roll backward straight with bent arms to handstand (2 s.)
+I|C|75|Swing forward to handstand or giant swing backward to handstand (2 s.)
+I|C|81|Uprise backward to handstand or giant swing forward to handstand (2 s.)
+I|B|86|From support swing backward to handstand (2 s.)
+I|C|87|Honma and swing backward to handstand (2 s.)
+I|D|88|Honma straight and swing backward to handstand (2 s.)
+II|A|1|L-sit (2 s.) or straddled L-sit (2 s.)
+II|B|2|V-sit (2 s.)
+II|D|4|Inverted cross (2 s.)
+II|A|7|Hanging scale rearways (back lever) (2 s.)
+II|C|9|Support scale (planche) (2 s.)
+II|D|10|Support scale at ring height (swallow or Maltese cross) (2 s.) (Hirondelle)
+II|E|11|Inverted swallow (2 s.)
+II|A|13|Hanging scale frontways (front lever) (2 s.)
+II|C|15|Any cross (2 s.) or V cross (2 s.)
+II|A|19|Support scale straddled (2 s.)
+II|D|22|V cross, press to V-sit (2 s.) (Tsukahara 3)
+II|E|23|Vertical pull up with straight arms to V-cross (2 s.) (Colak)
+II|A|25|Press to handstand with bent body and bent arms (2 s.), also straddled legs
+II|B|26|Press to handstand with straight body and bent arms or bent body and straight arms, or from straddled support lever (2 s.), also straddled legs
+II|C|27|Press to handstand with straight body and straight arms from support or support scale (2 s.)
+II|D|28|Press to handstand with straight body and straight arms from swallow (2 s.)
+II|A|31|Slow roll forward piked with bent arms, to support
+II|B|32|Slow roll forward straight with bent arms, to support
+II|B|38|Slow roll backward slowly and straight body to L-sit (2 s.)
+II|C|39|Slow roll forward straight to cross or L-cross (2 s.)
+II|B|50|Vertical pull up with bent arms to hanging scale rearways (2 s.)
+II|C|51|Vertical pull up with straight arms to hanging scale rearways (2 s.)
+II|D|52|Slow roll backward with straight body to cross, L-cross or V cross (2 s.) (Azarian / Tay)
+II|B|56|From cross or L-cross, move forward to back lever (2 s.)
+II|C|57|Vertical pull up to L-sit (2 s.)
+II|D|58|From or through hanging scale rearways pull to cross, L-cross or V cross (2 s.) (Nakayama / Ng Kiu Chung)
+II|F|60|Through hanging scale rearways pull with straight body through cross to inverted swallow (2 s.) (Zahran)
+II|B|62|From handstand, lower horizontally to back lever (2 s.)
+II|C|63|From support or cross, lower slowly to hang, and pull with straight arms to cross (2 s.) (Li Xiaoshuang)
+II|D|64|Vertical pull up to cross or L-cross (2 s.)
+II|E|65|From planche, lower horizontally and slowly to hanging scale rearways and press to swallow (2 s.) or from swallow same to planche or planche to planche (Van Gelder)
+II|G|66|From hang vertical pull up, slowly with straight arms through cross to inverted swallow (2 s.) (Tulloch 2)
+II|B|68|From handstand, lower slowly through inverted cross to inverted hang
+II|D|70|From swallow, press to support scale (2 s.)
+II|E|71|From swallow, lower slowly to hanging scale rearways, press to swallow (2 s.)
+II|F|72|From hanging scale rearways press to swallow (also to support scale) (2 s.) (Zanetti)
+II|C|75|From cross or L-cross, press to L-sit (2 s.)
+II|E|77|From L-cross, press with bent body to inverted cross (2 s.)
+II|F|78|From cross, press with straight body to inverted cross (2 s.)
+II|F|84|From swallow, press to inverted cross (2 s.)
+II|D|88|From cross, press to planche without first going to support (2 s.)
+II|E|89|From cross, press to swallow (2 s.)
+II|G|90|Through hang rearways press and straight body to inverted cross (2 s.) (Carmona)
+II|D|94|From inverted cross lower slowly to inverted hang and felge backward slowly to cross (2 s.) (Vorobiov / Zou)
+II|E|95|From inverted cross lower slowly to inverted hang and felge backward slowly to swallow (2 s.) or to support scale (2 s.) (Jotchev / Zou 2)
+II|E|101|Roll backward slowly with straight arms and body to free support scale (2 s.) (Yan Mijayoung)
+II|E|107|Slow roll backward with straight body to swallow (2 s.)
+II|F|108|Roll backward slowly with straight arms and body to inverted cross through swallow (Simonov)
+II|D|118|Slow roll forward with straight body through cross and press to support scale without first going to support (2 s.) (Ng Kiu Chung 2)
+II|E|119|Slow roll forward with straight body through cross to inverted cross (2 s.) (Wynn)
+II|F|120|Azarian to inverted swallow (2 s.) (Tulloch)
+II|D|124|Slow roll forward with straight body to cross or L-cross (2 s.), also from inverted hang (Davtyan)
+II|E|125|Slow roll forward with straight body through cross to swallow (2 s.) (Pham 2)
+II|D|130|From hang vertical pull up support and press to handstand with straight body and straight arms (Cingolani)
+II|F|132|From hang vertical pull up to swallow (2 s.) (Balandin 1)
+II|E|137|From hang vertical pull up through swallow to support scale (2 s.) (Balandin 3)
+II|G|138|From hang vertical pull up to inverted cross (2 s.) (Balandin 2)
+III|B|2|Uprise forward to L-sit (2 s.)
+III|C|3|Uprise forward to V-sit (2 s.)
+III|D|4|Front uprise forward to V cross (2 s.)
+III|B|8|Kip to L-sit (2 s.)
+III|C|9|Kip to V-sit (2 s.)
+III|B|14|Honma to L-sit (2 s.)
+III|C|15|Honma to V-sit (2 s.) (Gracia)
+III|D|16|Honma to cross / L-cross (2 s.)
+III|E|17|Honma to V cross (2 s.) (Tanaka)
+III|D|22|Backward swing, salto forward piked to cross or L-cross (2 s.)
+III|C|27|Uprise forward to cross or L-cross (2 s.)
+III|C|33|Uprise backward to cross or L-cross (2 s.)
+III|C|39|Kip to cross or L-cross (2 s.)
+III|D|40|Kip to V cross (2 s.) (Molinari)
+III|F|42|Kip to inverted swallow (2 s.)
+III|C|45|Back kip to cross or L-cross (2 s.)
+III|D|46|Back kip to support scale (2 s.)
+III|E|47|Back kip to swallow (2 s.)
+III|B|50|Felge upward to support with straddled legs supported above the rings (2 s.) (Deltchev)
+III|E|53|Back kip to inverted cross (2 s.)
+III|B|56|Felge upward to support scale straddled (2 s.)
+III|C|57|Felge upward to cross or L-cross (2 s.)
+III|D|58|Felge upward to support scale (2 s.)
+III|E|59|Felge upward to swallow (2 s.)
+III|F|60|Uprise forward to inverted swallow (2 s.) (Rodrigues)
+III|E|65|Felge upward to inverted cross (2 s.)
+III|B|68|Uprise backward to support scale straddled (2 s.)
+III|D|70|Uprise backward to support scale (2 s.)
+III|E|71|Uprise backward to swallow (2 s.)
+III|E|77|Uprise backward to inverted cross (2 s.)
+III|D|82|Felge backward straight to free support scale (2 s.)
+IV|A|1|Salto forward piked or straight, also with ½ turn
+IV|B|2|Salto forward piked or straight with 1/1 turn
+IV|C|3|Salto forward piked or straight with 3/2 turn
+IV|D|4|Salto forward piked or straight with 2/1 turn
+IV|C|9|Double salto forward tucked or tucked with ½ turn
+IV|D|10|Double salto forward tucked with 3/2 turn (also 1/1 turn) (Fischer)
+IV|D|16|Double salto forward piked or piked with ½ turn (Balabanov)
+IV|E|17|Double salto forward piked with 3/2 turn (also 1/1 turn)
+IV|A|25|Salto backward piked or straight also with ½ turn
+IV|B|26|Salto backward straight with 1/1 turn
+IV|C|27|Salto backward straight with 2/1 turn or 3/2 turn
+IV|E|29|Salto backward straight with 3/1 turn
+IV|B|32|Double salto backward tucked or piked
+IV|C|33|Double salto backward straight
+IV|G|36|Triple salto backward tucked
+IV|I|42|Triple salto backward piked (Whittenburg)
+IV|C|45|Double salto backward tucked with ½, 1/1 or 3/2 turn
+IV|E|47|Double salto backward tucked with 2/1 turn
+IV|F|48|Double salto backward tucked with 5/2 turn (Tuuha)
+IV|C|51|Salto backward straight with 1/1 turn and salto tucked
+IV|D|52|Double salto backward straight with ½ or 1/1 turn
+IV|F|54|Double salto backward straight with 3/2 or 2/1 turn
+IV|G|60|Double salto backward tucked with 3/1 turn`.split('\n').map(line => {
+  const [group, letter, number, name, restriction] = line.split('|');
+  return {
+    group, letter, number: Number(number), name,
+    value: ('ABCDEFGHIJ'.indexOf(letter)+1)/10,
+    juniorProhibited: restriction === 'junior'
+  };
+});
+
+// Parallel Bars catalog: supplied FIG MAG 2025–2028 screenshots, PDF pages 97–114.
+// PDF page 106 is blank and intentionally excluded.
+const PARALLEL_BARS_GROUPS = {
+  I: 'Elements starting in upper arm position',
+  II: 'Elements in support or through support on 2 bars',
+  III: 'Long swings in hang on 1 or 2 bars and underswings',
+  IV: 'Dismounts'
+};
+const PARALLEL_BARS_ROWS = `I|A|1|Forward uprise to support
+I|B|2|Forward uprise and straddle cut backward to handstand
+I|C|3|Forward uprise and straddle cut backward to hang (Muntean)
+I|E|5|Forward uprise with ½ turn to handstand
+I|F|6|Forward uprise with Stützkehr ¾ turn or ¼ turn to handstand followed by a kip on one rail
+I|A|7|Forward uprise with ¼ turn to hang on one rail
+I|B|8|Roll backward with ½ turn from upper arm hang or forward uprise to Kato hop to support (Watanabe)
+I|E|11|Forward uprise to Makuts to upper arm
+I|G|12|Forward uprise to Makuts to support (Tsolakidis 1)
+I|B|14|Roll backward to handstand with straight arms
+I|C|15|Back toss from upper arm with ¼ turn to one rail (Kovtun)
+I|E|17|Forward uprise with 1/1 turn to handstand (Richards)
+I|F|18|Forward uprise with 3/2 turn to handstand (Tsolakidis 2)
+I|B|20|Salto backward with straddled cut to upper arm hang
+I|C|21|Roll backward with straddled cut to support
+I|F|24|Roll backward with salto backward tucked to upper arm hang (Dimitrenko)|junior
+I|G|30|Roll backward with salto backward piked to upper arm hang (Li Xiaopeng)|junior
+I|D|34|Roll backward with ½ turn tucked to upper arm hang (Harada)|junior
+I|E|35|Roll backward with ½ turn tucked to hang (Dalton)
+I|B|38|Backward uprise to handstand (or with ½ turn)
+I|D|40|Backward uprise with ½ turn hop to handstand
+I|E|41|Backward uprise with ¾ turn hop to handstand on one rail
+I|B|44|Backward uprise with ½ turn and straddle cut backward to upper arm hang
+I|C|45|Backward uprise with ½ turn and straddled cut backward to support
+I|B|50|Backward uprise with ½ turn to support
+I|C|51|Backward uprise and 5/4 salto forward tucked to upper arm hang (Yamawaki)|junior
+I|D|52|Backward uprise and salto forward piked or straight to support
+I|F|54|Backward uprise and double salto forward tucked to upper arm hang|junior
+I|E|59|Backward uprise and 5/4 salto forward straddled to upper arm hang (Pakhniuk 1)|junior
+I|F|60|Backward uprise and 5/4 salto forward straddled to hang (Pakhniuk 2)
+I|A|61|Backward uprise and straddled cut or flank over to support bent arm
+I|B|62|Backward uprise and straddled cut or flank over to support straight arm
+II|A|1|Any swing to handstand
+II|B|2|Bent arm swing forward to hop ½ turn to support (Kato)
+II|C|3|Stützkehr forward to handstand (to one or two bars)
+II|D|4|Stützkehr forward to handstand on one rail (also with additional ¼ or ¾ turn to handstand) (Bilozertchev – Peters / Dimic)
+II|A|7|Any L-sit on one or two rails (2 s.)
+II|B|8|Any press with bent arm straight body, or straight arm bent body to handstand on one or two rails (2 s.), also straddled
+II|C|9|¾ Diamidov and ½ turn to upper arms (Salazar)
+II|D|10|¾ Diamidov and rear vault to side hang on one bar (De Freitas)
+II|A|13|Straddle cut backward to support
+II|B|14|Straddle cut backward to handstand
+II|C|15|Straddle cut backward directly to hang (Babos)
+II|A|19|Straddle cut forward to support or L-sit (2 s.)
+II|C|27|Swing forward with 1/1 turn on one arm to handstand (Diamidov)
+II|D|28|Diamidov with ¼ or ½ turn to handstand
+II|B|32|Swing forward with 1/1 turn to upper arm hang (Carminucci)
+II|D|34|Swing forward with 5/4 turn on one arm through handstand and Healy to upper arm
+II|E|35|¾ Diamidov and ¾ Healy on the other hand to support (Makuts)
+II|F|36|Swing forward with 5/4 turn on one arm through handstand and Healy to support (Zonderland)
+II|B|38|Swing forward to handstand, hop to support (Carballo)
+II|C|39|Salto backward to handstand, also to one rail (Rumbutis)
+II|D|40|Salto backward with straddle cut to support
+II|C|45|Salto backward with ½ turn to upper arm hang (Toumilovich)|junior
+II|D|46|Salto backward to handstand on one rail (connected to Healy type element)
+II|E|47|Double salto tucked to upper arm hang (Morisue)|junior
+II|F|48|Double salto piked to upper arm hang (Huang Liping)|junior
+II|D|52|3/2 salto backward with ½ turn to upper arm hang (Suarez)|junior
+II|G|54|Double salto backward with ½ turn to upper arm (Kuavita)|junior
+II|B|56|Handstand with ¼ turn and fall back to support with ¼ turn
+II|C|57|Handstand with ¾ turn and fall back to support with ¼ turn (Brändström)
+II|B|62|Stützkehr backward to support
+II|C|63|Stützkehr backward through handstand to support (Novikov)
+II|C|69|Stützkehr backward with straddle cut backward to support
+II|A|73|Healy to upper arm hang (also from handstand on one rail)
+II|B|74|Following a swing element (minimum B) to handstand on one rail, Healy to upper arm hang
+II|C|75|Healy to support (also from handstand on one rail) (Healy)
+II|D|76|Following a swing element (minimum B) to handstand on one rail, Healy (360° or more) to support (Bejenaru)
+II|C|81|Swing backward with ½ turn hop to handstand
+II|D|82|Swing backward with ¾ turn hop to handstand
+II|E|83|Swing backward with 1/1 turn hop to handstand (Gatson 1)
+II|F|84|Gatson 1 with ¼ turn to handstand on one rail and ¼ turn to handstand on two rails (Gatson 2)
+II|B|86|From handstand on one rail, ½ or ¾ turn forward or backward in handstand
+II|C|87|Swing backward with ¼ turn hop to ¾ handstand on one rail (reverse direction) (Patron 2)
+II|D|88|Swing backward with 1/1 turn with hop less than ¾ turn (or reverse 1/1 turn to handstand) (Patron)
+II|A|91|Any handstand with ½ turn (also with 2 s.)
+II|B|92|Any 1/1 pirouette in handstand on two rails
+II|E|95|5/4 salto forward straddled with ½ turn to upper arm (Hall)
+II|C|99|From handstand, salto forward to support or from handstand with rotated grip, inlocate to support (Carballo 2)
+II|E|101|5/4 salto forward straddled directly to hang (Lee Chul Hon / Sasaki)
+II|B|104|5/4 salto forward tucked or piked to upper arm hang|junior
+II|C|105|Salto forward to support
+II|D|106|5/4 salto forward straddled to upper arm hang|junior
+II|E|107|5/4 salto forward straddled to bent arm support|junior
+II|C|111|Salto forward piked to hang (Juarez 2)
+II|E|113|Double salto forward tucked to upper arm hang|junior
+II|F|114|Double salto forward piked to upper arm hang|junior
+II|C|117|5/4 salto forward straight to upper arm hang|junior
+II|E|119|Salto forward with 1/1 turn to upper arm hang (Urzica)|junior
+III|C|3|Swing forward, straddle cut backward, and regrasp with straight body at horizontal to bent and upper arm (Alsadi)
+III|D|4|Moy piked with straddle backward to handstand (Tippelt)
+III|E|5|Swing forward, straddle cut backward, and regrasp with straight body at horizontal (Bhavsar)
+III|B|8|Moy piked with straddled cut backward and ½ turn to upper arm hang (also legs together)
+III|C|9|Moy piked with 1/1 turn to upper arm hang (Nolet)
+III|D|10|Moy and salto forward tucked, piked or straddled to upper arm hang (Giraldo)|junior
+III|B|14|Moy to support bent legs (also without grip release)
+III|C|15|Moy to support straight legs (also without grip release) (Moy)
+III|C|21|Giant swing backward to handstand or with inlocation forward (also with ¼ or ½ turn and to one rail) (Kenmotsu / Wells)
+III|D|22|Giant swing backward to handstand on one rail (connected to Healy type element) (Piasecky)
+III|E|29|Giant swing backward with Diamidov to handstand, also to one rail
+III|F|30|Giant swing Diamidov with ¼ or ½ turn to handstand
+III|B|38|Swing down with salto backward straight to hang
+III|C|39|Giant swing backward with ½ turn to upper arm hang (Gushiken)
+III|D|40|Giant swing backward with ½ turn to support (Marinitch)
+III|F|42|Giant swing backward with Diamidov to handstand to one rail (connected to Healy type element)
+III|D|46|Giant swing backward with Makuts to upper hang (Dauser)
+III|F|48|Giant swing backward with Makuts (Baumann)
+III|B|50|Giant swing backward with straddled cut to upper arm hang|junior
+III|D|52|Giant swing backward with straddle cut to support or bent arms support (Korolev)|junior
+III|E|53|Giant swing backward with ½ turn and straddled cut backward to upper arms (Sosa)|junior
+III|E|59|From giant swing backward, double salto tucked to upper arm hang (Belle)|junior
+III|F|60|Belle piked|junior
+III|H|66|Belle with 1/1 turn|junior
+III|C|69|Giant swing backward and salto with ½ turn to hang on the end (Chartrand)
+III|D|70|Giant swing backward and salto with ½ turn to upper arm hang (Matsunaga)|junior
+III|E|71|Giant swing backward and salto with ½ turn to hang (Solis)
+III|G|72|Giant swing backward with ½ turn and 3/2 salto forward to upper arm hang (Tanaka)|junior
+III|A|73|Glide kip
+III|B|74|Glide kip with ½ turn to support
+III|C|75|Glide kip backward to handstand
+III|E|77|Giant swing backward and salto with ½ turn to support (Torres)
+III|H|78|Giant swing backward with ½ turn and 3/2 salto forward piked to upper arm hang (Esparza)|junior
+III|B|80|Glide kip to straddled cut backward handstand on one or two rails
+III|C|81|Glide kip to straddled cut backward to hand (Okubo)
+III|E|83|Giant swing backward and salto with ½ turn straight to upper arm hang (Fokin)|junior
+III|B|86|Glide kip one rail through L-sit straddled to handstand
+III|C|87|Glide kip through L-sit piked to handstand
+III|D|88|Glide kip through L-sit piked to handstand and hop with ¾ turn or more
+III|B|92|Glide kip through V-sit and hop ½ turn to hang on other rail (Li Donghua)
+III|A|97|Cast to upper arm hang
+III|B|98|Cast to support
+III|C|99|Felge with ½ turn to upper arm hang
+III|D|100|Felge with ½ turn to rear support
+III|B|104|Cast with ½ turn to upper arm hang
+III|C|105|Cast with ½ turn to support
+III|D|106|Felge to handstand, also to one rail or ¼ turn (Cucherat – Celen)
+III|E|107|Felge with ½ or ¾ turn to handstand
+III|F|108|Felge with 1/1 turn to handstand (Teng Hai Bin)
+III|C|111|Cast to straddle cut backward to handstand (Arican)
+III|G|114|Felge with 5/4 turn to handstand (Zhou Shixiong)
+III|A|115|Felge with travel to hang
+III|B|116|Felge to support
+III|C|117|Felge with immediate straddle cut to support
+III|E|119|Felge to one rail handstand (connected to Healy type element) (Chiarlo)
+III|G|120|Felge through handstand to Makuts (Yamamuro)
+III|B|122|Felge roll backward with tucked salto ½ to upper arm hang (Gagnon)|junior
+III|C|123|Felge roll backward with straight salto ½ to upper arm hang (Gagnon 2)|junior
+III|E|125|Felge with salto backward tucked to upper arm hang (Tejada)|junior
+III|F|126|Felge with salto backward piked to upper arm hang (Juarez 1)|junior
+III|A|127|Felge forward to support
+III|B|128|Felge forward with ½ turn to support
+III|D|130|Shoot up with ¼ turn to handstand
+III|E|131|Shoot up with ½ or ¾ turn to handstand (Nguyen)
+III|E|137|Shoot up to handstand and fall back to support with ¼ turn (Malone)
+IV|A|1|Salto forward piked or straight, also with ½ turn
+IV|E|5|Double salto forward tucked
+IV|F|6|Double salto forward piked (Belyavskiy)
+IV|B|8|Salto forward piked or straight with 1/1 turn
+IV|C|9|Salto forward piked or straight with 3/2 turn
+IV|D|10|Salto forward piked or straight with 2/1 or 5/2 turn
+IV|E|11|Double salto forward tucked with ½ turn or ½ turn to double salto backward
+IV|G|12|Double salto forward tucked with 1/1 turn (Larduet)
+IV|C|15|Double salto forward tucked from end
+IV|F|18|Double salto forward piked with ½ turn (Dalaloyan)
+IV|A|19|Salto backward piked or straight, also with ½ turn
+IV|C|21|Salto backward piked or straight with 1/1 or 3/2 turn
+IV|D|22|Salto backward straight with 2/1 turn (Kan)
+IV|D|28|High wende and salto backward tucked or piked (Roethlisberger)
+IV|B|32|Double salto backward tucked from end
+IV|C|33|Double salto backward tucked
+IV|D|34|Double salto backward piked
+IV|G|36|Double salto backward tucked with 1/1 turn (Hiroyuki Kato)
+IV|D|40|Double salto backward tucked with ½ turn or salto backward ½ tucked to salto forward tucked
+IV|A|43|From hang on end, salto backward straight
+IV|C|45|From hang on end, double salto backward tucked
+IV|D|46|From hang on end, double salto backward piked
+IV|E|47|From hang on end, double salto backward straight (Alvarez)
+IV|G|48|From hang on end, triple salto backward tucked
+IV|E|53|From hang on end, double salto backward tucked with 1/1 or ½ turn
+IV|F|54|From hang on end, double salto backward tucked with 2/1 turn`.split('\n').map(line => {
+  const [group, letter, number, name, restriction] = line.split('|');
+  return {
+    group, letter, number: Number(number), name,
+    value: ('ABCDEFGHIJ'.indexOf(letter)+1)/10,
+    juniorProhibited: restriction === 'junior'
+  };
+});
+
+// High Bar catalog: supplied FIG MAG 2025–2028 screenshots, PDF pages 119–136.
+const HIGH_BAR_GROUPS = {
+  I: 'Long hang swings and turns',
+  II: 'Flight elements',
+  III: 'In bar and Adler elements',
+  IV: 'Dismounts'
+};
+const HIGH_BAR_ROWS = `I|A|1|Back uprise to handstand
+I|B|2|Back uprise to handstand with 1/1 turn, also to mixed grip
+I|A|7|Back uprise to handstand with ½ turn
+I|B|8|Swing backward and pirouette to hang
+I|C|9|Swing backward and pirouette to support
+I|A|13|Giant swing forward
+I|B|14|1/1 turn through handstand in mixed grip
+I|C|15|1/1 turn through handstand in double el-grip
+I|A|19|½ turn through handstand
+I|B|20|Flying giant swing forward or with ½ turn
+I|C|21|Flying giant swing forward with 1/1 turn
+I|B|26|Giant swing forward with one arm in undergrip
+I|C|27|On one arm, giant swing forward with 1/1 turn through el-grip and 1/1 turn to undergrip (Zou Li Min)
+I|A|31|Giant swing backward
+I|B|32|One arm giant swing backward
+I|A|37|½ turn backward through handstand
+I|A|43|Giant swing backward with hop to undergrip
+I|B|44|Flying giant swing backward
+I|C|45|Flying giant swing backward with 1/1 turn (Quast)
+I|B|50|Giant swing backward with hop ½ turn to el-grip
+I|C|51|Giant swing backward with hop 3/2 turn to undergrip or mixed el-grip
+I|D|52|Giant swing backward with hop 3/2 turn to double el-grip (Rybalko)
+I|B|56|½ turn backward through handstand to el-grip
+I|B|62|Long swing forward with hop to el-grip
+I|B|68|El-grip giant swing
+I|C|69|Giant swing rearways forward (Russian giant)
+I|D|70|Giant swing rearways backward (Czech giant swing)
+I|B|74|Steineman uprise with ½ turn to support (Ono)
+I|C|75|El-grip giant swing with 1/1 turn through handstand in mixed grip
+I|D|76|Giant swing rearways backward (Czech giant swing) with ½ turn to forward giant swing
+II|B|2|Back uprise and straddle over to hang rearways
+II|C|3|Back uprise and straddled hecht with ½ turn to hang, also with additional ½ turn (Markelov / Principi)
+II|G|6|Back uprise and hecht straight with 3/2 turn to hang (Walstrom)
+II|C|9|Markelov straight with legs together, also with ½ turn (Yamawaki / Muñoz – Pozzo)
+II|C|15|Swing forward and vault backward straddled to hang, also with ½ turn (Tkatchev / Lynch)
+II|D|16|Tkatchev straight, also with ½ turn to mixed el-grip into back uprise to handstand (Moznik)
+II|G|18|Tkatchev straight with 1/1 turn (Liukin)
+II|C|21|Swing forward and vault backward piked to hang, also with ½ turn (Samiloglu)
+II|E|23|Tkatchev straddled ½ turn to double el-grip (Kulesza)
+II|B|26|Back uprise and piked vault with ½ turn to hang (Voronin)
+II|D|28|Stalder or free hip circle backward to Tkatchev straddled, also with ½ turn (Piatti)
+II|E|29|Piatti straight, also with ½ turn to mixed el-grip into back uprise to handstand (Kierzkowski)
+II|B|32|Back uprise and rear vault with ¼ turn to hang
+II|D|34|Piatti piked, also with ½ turn
+II|H|36|Piatti straight with 1/1 turn (Suarez)
+II|C|39|Swing backward and salto forward tucked or straddled to hang, also from el-grip (Jäger)
+II|D|40|Swing backward and salto forward piked to hang, also from el-grip
+II|E|41|Salto forward straight, also from el-grip (Balabanov)
+II|G|42|Salto forward straight with 1/1 turn, also from el-grip (Winkler – Pogorelev)
+II|H|48|Salto forward straight with 2/1 turn, also from el-grip
+II|C|51|Czech giant and vault backward straddled to hang
+II|D|52|Swing forward and counter salto forward straddled to hang (Xiao Ruizhi)
+II|C|57|Swing forward ½ turn to salto forward straddled to hang (Deltchev)
+II|D|58|Swing forward and salto backward piked with ½ turn to hang, also from Czech giant (Gienger / Sapronenko)
+II|G|60|Swing forward and salto backward with 3/2 turn to hang (Deff)
+II|E|65|Salto forward tucked over the bar, also from el-grip (Gaylord)
+II|G|66|Gaylord with ½ turn (Pegan)
+II|H|72|Gaylord with 1/1 turn (Koudinov)
+II|F|78|Gaylord piked
+II|D|82|Salto backward ½ turn tucked over the bar
+II|E|83|Salto backward ½ turn piked over the bar (Gaylord 2)
+II|H|84|Pegan piked (Maras)
+II|D|88|Double salto backward tucked over the bar (Kovacs)
+II|E|89|Kovacs with 1/1 turn (Kolman)
+II|H|90|Kovacs with 2/1 turn (Bretschneider)
+II|E|95|Kovacs piked or straight
+II|G|96|Kovacs straight or piked with 1/1 turn (Cassina / Pineda – piked)
+II|I|102|Kovacs straight with 2/1 turn (Miyachi)
+II|G|108|Kovacs with 3/2 turn to mixed grip (Shaham)
+III|A|1|Kip to handstand or from mixed grip to handstand
+III|B|8|From handstand, free hip circle forward through handstand (Weiler)
+III|A|13|From hang or from support, free hip circle through handstand
+III|A|25|From hang or from support, free hip circle hop to handstand
+III|B|32|Free circle forward straddled through handstand (Endo)
+III|C|33|Free circle forward legs together through handstand
+III|B|38|Free circle backward straddled through handstand (Stalder)
+III|D|40|Stalder with hop 3/2 turn through handstand in mixed el-grip
+III|E|41|Stalder with hop 3/2 turn through handstand in el-grip
+III|C|45|Stalder legs together through handstand
+III|B|56|Stalder with hop through handstand
+III|C|57|Stalder legs together with hop through handstand
+III|C|63|Stoop circle rearward forward through handstand (Adler)
+III|D|64|Adler with ½ turn through handstand in overgrip
+III|E|65|Adler and 1/1 turn through handstand in undergrip (Fuentes)
+III|D|70|Adler hop to handstand in undergrip, overgrip or mixed grip
+III|D|76|Adler and 1/1 turn through handstand in mixed grip, also with hop (Baldauf)
+III|A|79|Back toss to dorsal hang
+III|B|80|From dorsal hang, uprise forward to support rearways (Steineman)
+III|C|81|Stoop in and free back toss to dorsal hang
+III|C|87|Steineman uprise with stoop or to handstand (Köste)
+III|B|92|Steineman uprise with flank backward to support or hang
+III|C|99|Endo in el-grip through handstand
+III|D|100|Endo legs together in el-grip through handstand
+III|A|103|Stoop circle forward to straddle cut to hang or support
+III|B|104|Stoop circle forward to straddle cut through handstand
+III|C|105|Stoop circle forward to straddle cut with ½ turn (Carballo)
+III|D|106|Carballo with ½ turn to mixed el-grip (Quintero)
+III|E|107|Quintero to el-grip
+IV|A|1|Salto forward piked or straight, also with ½ turn
+IV|B|2|Salto forward straight with 1/1 or 3/2 turn
+IV|C|3|Salto forward straight with 2/1 or 5/2 turn
+IV|G|6|Triple salto forward tucked or with ½ turn (Rumbutis)
+IV|C|9|Double salto forward tucked or piked, or with ½ turn
+IV|D|10|Double salto forward tucked or piked with 1/1 or 3/2 turn
+IV|E|11|Double salto forward tucked or piked with 2/1 or 5/2 turn
+IV|D|16|Double salto forward straight, or with ½ turn, or over the bar (Roethlisberger 2)
+IV|E|17|Double salto forward straight with 1/1 or 3/2 turn (Alvarez)
+IV|C|21|Double salto forward tucked or piked, or with ½ turn, over the bar
+IV|D|22|Double salto forward tucked or piked with 1/1 or 3/2 turn over the bar (Roethlisberger 1)
+IV|A|25|Salto backward piked or straight, also with ½ or 1/1 turn
+IV|B|26|Salto backward straight with 3/2 or 2/1 turn
+IV|C|27|Salto backward straight with 5/2 or 3/1 turn
+IV|B|32|Double salto backward tucked or piked
+IV|C|33|Double salto backward tucked with 1/1 turn (Tsukahara)
+IV|D|34|Double salto backward tucked with 2/1 turn
+IV|C|39|Double salto backward straight
+IV|D|40|Double salto backward straight with 1/1 turn
+IV|E|41|Double salto backward straight with 2/1 turn (Watanabe)
+IV|F|42|Double salto backward straight with 3/1 turn (Fedorchenko)
+IV|F|48|Triple salto backward tucked or over the bar (Andrianov / Hoffmann)
+IV|B|50|Double salto backward tucked over the bar
+IV|C|51|Double salto backward tucked with 1/1 turn over the bar
+IV|D|52|Double salto backward tucked with 2/1 turn over the bar
+IV|G|54|Triple salto backward piked (Fardan)
+IV|C|57|Double salto backward straight over the bar
+IV|D|58|Double salto backward straight with 1/1 turn over the bar (Hayden)
+IV|E|59|Double salto backward straight with 3/2 or 2/1 turn over the bar (Faulk / Valverde)
+IV|G|60|Triple salto backward tucked with 1/1 turn (Belle)
+IV|A|61|Hecht straddled, hecht or hecht with ½ turn
+IV|B|62|Hecht with 1/1 or 3/2 turn
+IV|D|64|Hecht with 2/1 turn`.split('\n').map(line => {
+  const [group, letter, number, name] = line.split('|');
+  return {group, letter, number: Number(number), name,
+    value: ('ABCDEFGHIJ'.indexOf(letter)+1)/10};
+});
+
+const APPARATUS = ['Floor', 'Pommel Horse', 'Rings', 'Vault', 'Parallel Bars', 'High Bar'];
+const FLOOR = {
+  "I": [
+    [
+      0.1,
+      [
+        [
+          1,
+          "From handstand, lower to L-sit or straddled L-sit (2 s.)"
+        ],
+        [
+          7,
+          "From stand, Swiss press to handstand (2 s.)"
+        ],
+        [
+          13,
+          "Rock to handstand from prone position (2 s.)"
+        ],
+        [
+          19,
+          "Handstand (2 s.)"
+        ],
+        [
+          25,
+          "Planche, legs straddle (2 s.)"
+        ],
+        [
+          31,
+          "½ or 1/1 turn in handstand or to handstand"
+        ],
+        [
+          37,
+          "From L-sit, etc., turn over backward to stand"
+        ],
+        [
+          49,
+          "Forward walkover"
+        ],
+        [
+          55,
+          "Cross or side split (stop required)"
+        ],
+        [
+          61,
+          "Any standing scale (2 s.)"
+        ],
+        [
+          67,
+          "Jump backward to front support"
+        ],
+        [
+          73,
+          "Butterfly"
+        ],
+        [
+          79,
+          "1 circle or flair"
+        ],
+        [
+          91,
+          "Flair with ½ spindle"
+        ],
+        [
+          103,
+          "Russian wendeswing with 360° or 540°"
+        ],
+        [
+          109,
+          "Roll backward through handstand with ½ turn"
+        ]
+      ]
+    ],
+    [
+      0.2,
+      [
+        [
+          2,
+          "V-sit (2 s.)"
+        ],
+        [
+          8,
+          "Piked body, straight arm, or straight body, bent arm press to handstand with legs together (2 s.)"
+        ],
+        [
+          14,
+          "Press from split, straddled L-sit or front support (2 s.)"
+        ],
+        [
+          20,
+          "Press, lower or swing to Japanese handstand (2 s.)"
+        ],
+        [
+          32,
+          "From straddled planche (2 s.), press to handstand (2 s.)"
+        ],
+        [
+          44,
+          "Endo roll to handstand (2 s.)"
+        ],
+        [
+          62,
+          "Any standing scale with 180° straddle, no hand hold (2 s.)"
+        ],
+        [
+          68,
+          "Jump backward with pike-stretch or 1/1 turn to front support"
+        ],
+        [
+          74,
+          "Butterfly with 1/1 twist forward or backward"
+        ],
+        [
+          80,
+          "Circles or flair to handstand"
+        ],
+        [
+          86,
+          "Lower from handstand to flair or circle"
+        ],
+        [
+          92,
+          "Flair with 1/1 spindle (in 2 circles)"
+        ],
+        [
+          98,
+          "Flair with ½ spindle to handstand"
+        ],
+        [
+          104,
+          "Russian wendeswing with 720° or 900°"
+        ],
+        [
+          110,
+          "Roll backward with hop and 1/1 turn through handstand"
+        ]
+      ]
+    ],
+    [
+      0.3,
+      [
+        [
+          3,
+          "V-sit with legs horizontal (2 s.) — Manna"
+        ],
+        [
+          9,
+          "V-sit (2 s.) and press to handstand (2 s.); also final phase with straddle"
+        ],
+        [
+          21,
+          "From split press to Japanese handstand (2 s.)"
+        ],
+        [
+          27,
+          "Planche (2 s.) / Swallow (2 s.)"
+        ],
+        [
+          45,
+          "Endo roll piked to handstand, legs together (2 s.)"
+        ],
+        [
+          75,
+          "Butterfly with 2/1 twist"
+        ],
+        [
+          81,
+          "Flair or circle to handstand, continue to flair or circle"
+        ],
+        [
+          93,
+          "Flair with >270° spindle (in 2 circles) directly to handstand"
+        ],
+        [
+          105,
+          "Russian wendeswing with 1080° or more — Fedorchenko"
+        ]
+      ]
+    ],
+    [
+      0.4,
+      [
+        [
+          10,
+          "Manna (2 s.) and press to handstand (2 s.); also final phase with straddle"
+        ],
+        [
+          16,
+          "From Manna (2 s.), turn over (dislocation) to handstand (2 s.)"
+        ],
+        [
+          34,
+          "From Planche (2 s.), press to handstand (2 s.); also from Swallow (2 s.), press to Japanese handstand (2 s.) — Alvariño"
+        ],
+        [
+          82,
+          "Flair hopping with 360° turn backward through handstand and back to flair (2 hops)"
+        ],
+        [
+          100,
+          "Flair with >270° spindle (in 2 circles) directly to handstand, then continue to circle or flair"
+        ]
+      ]
+    ]
+  ],
+  "II": [
+    [
+      0.1,
+      [
+        [
+          1,
+          "Forward handspring or flyspring"
+        ],
+        [
+          7,
+          "Dive roll"
+        ],
+        [
+          13,
+          "Salto forward tucked or piked, also with ½ twist"
+        ]
+      ]
+    ],
+    [
+      0.2,
+      [
+        [
+          14,
+          "Salto forward straight, also with ½ twist"
+        ],
+        [
+          38,
+          "Salto forward tucked or piked to front support"
+        ]
+      ]
+    ],
+    [
+      0.3,
+      []
+    ],
+    [
+      0.4,
+      [
+        [
+          4,
+          "Handspring salto forward tucked (Morandi)"
+        ],
+        [
+          16,
+          "Double salto forward tucked, also with ½ twist"
+        ],
+        [
+          46,
+          "Jump forward with ½ twist to double salto backward tucked (Deferr)"
+        ]
+      ]
+    ],
+    [
+      0.5,
+      [
+        [
+          17,
+          "Double salto forward piked, also with ½ twist"
+        ]
+      ]
+    ],
+    [
+      0.6,
+      [
+        [
+          36,
+          "Double salto forward tucked with 1/1 turn"
+        ],
+        [
+          42,
+          "Double salto forward tucked with 3/2 turn (Zapata)"
+        ]
+      ]
+    ],
+    [
+      0.7,
+      [
+        [
+          48,
+          "Double salto forward piked or straight with 3/2 turn (Zapata 2)"
+        ]
+      ]
+    ],
+    [
+      0.8,
+      []
+    ],
+    [
+      0.9,
+      []
+    ],
+    [
+      1.0,
+      []
+    ]
+  ],
+  "III": [
+    [
+      0.1,
+      [
+        [
+          1,
+          "Salto backward tucked or piked"
+        ],
+        [
+          7,
+          "Salto backward tucked or piked with ½ twist, or Arabian tucked or piked"
+        ],
+        [
+          13,
+          "Back handspring"
+        ],
+        [
+          31,
+          "Jump backward with ½ twist to roll forward"
+        ]
+      ]
+    ],
+    [
+      0.2,
+      [
+        [
+          2,
+          "Salto backward straight or Tempo salto backward"
+        ],
+        [
+          8,
+          "Salto backward straight with ½ twist"
+        ]
+      ]
+    ],
+    [
+      0.3,
+      [
+        [
+          3,
+          "Double salto backward tucked"
+        ]
+      ]
+    ],
+    [
+      0.4,
+      [
+        [
+          4,
+          "Salto backward with 1/1 twist and salto backward (Tsukahara); Arabian jump backward to double salto forward tucked, also with ½ twist"
+        ],
+        [
+          16,
+          "Double salto backward piked"
+        ]
+      ]
+    ],
+    [
+      0.5,
+      [
+        [
+          5,
+          "Double salto backward tucked with 2/1 twist; double salto backward tucked with 3/2 twist; or salto backward straight with 3/2 twist to forward salto tucked (Korosteljev)"
+        ],
+        [
+          11,
+          "Arabian jump backward to double salto forward piked, also with ½ turn"
+        ],
+        [
+          29,
+          "Double salto backward straddled with 1/1 twist (Lou Yun)"
+        ],
+        [
+          35,
+          "Salto backward straight with 1/1 twist and salto backward piked"
+        ],
+        [
+          41,
+          "Double salto backward straight; double salto backward straight with ½ twist; or Arabian jump backward to double salto forward straight (Tamayo)"
+        ]
+      ]
+    ],
+    [
+      0.6,
+      [
+        [
+          12,
+          "Double salto backward tucked with 5/2 twist"
+        ],
+        [
+          36,
+          "Salto backward straight with 2/1 twist and salto backward piked (Kolyvanov)"
+        ],
+        [
+          48,
+          "Double salto backward straight with 1/1 twist, or Arabian jump backward to double salto forward straight with ½ twist (Penev)"
+        ]
+      ]
+    ],
+    [
+      0.7,
+      [
+        [
+          6,
+          "Double salto backward tucked with 3/1 twist (Ri Jong Song)"
+        ],
+        [
+          42,
+          "Double salto backward straight with 3/2 twist, or Arabian jump backward to double salto forward straight with 1/1 twist (Hypolito)"
+        ],
+        [
+          54,
+          "Double salto backward straight with 2/1 twist"
+        ]
+      ]
+    ],
+    [
+      0.8,
+      [
+        [
+          30,
+          "Double salto backward straight with 5/2 twist"
+        ],
+        [
+          60,
+          "Double salto backward tucked with 7/2 twist (Minami)"
+        ]
+      ]
+    ],
+    [
+      0.9,
+      [
+        [
+          18,
+          "Triple salto backward tucked (Liukin)"
+        ],
+        [
+          66,
+          "Double salto backward straight with 3/1 twist (Shirai 3)"
+        ]
+      ]
+    ],
+    [
+      1.0,
+      [
+        [
+          24,
+          "Triple salto backward piked (Nagornyy)"
+        ],
+        [
+          72,
+          "Double salto backward straight with 7/2 twist (Jarman)"
+        ]
+      ]
+    ]
+  ],
+  "IV": [
+    [
+      0.1,
+      []
+    ],
+    [
+      0.2,
+      [
+        [
+          2,
+          "Salto forward tucked with 1/1 turn, also with 3/2 turn"
+        ],
+        [
+          8,
+          "Salto backward straight with 1/1 turn"
+        ],
+        [
+          14,
+          "Salto backward tucked with 3/2 turn"
+        ]
+      ]
+    ],
+    [
+      0.3,
+      [
+        [
+          3,
+          "Salto forward straight with 1/1 turn, also with 3/2 turn"
+        ],
+        [
+          9,
+          "Salto backward straight with 3/2 or 2/1 turn"
+        ]
+      ]
+    ],
+    [
+      0.4,
+      [
+        [
+          4,
+          "Salto forward straight with 2/1 turn"
+        ],
+        [
+          10,
+          "Salto backward straight with 5/2 turn"
+        ],
+        [
+          22,
+          "Salto backward straight with 3/1 turn"
+        ]
+      ]
+    ],
+    [
+      0.5,
+      [
+        [
+          5,
+          "Salto forward straight with 5/2 turn"
+        ],
+        [
+          11,
+          "Salto backward straight with 7/2 turn (González)"
+        ]
+      ]
+    ],
+    [
+      0.6,
+      [
+        [
+          6,
+          "Salto forward straight with 3/1 turn (Shirai 2)"
+        ],
+        [
+          24,
+          "Salto backward straight with 4/1 turn (Shirai / Nguyen)"
+        ]
+      ]
+    ],
+    [
+      0.7,
+      [
+        [
+          12,
+          "Salto forward straight with 7/2 turn (Goshima)"
+        ]
+      ]
+    ],
+    [
+      0.8,
+      []
+    ],
+    [
+      0.9,
+      []
+    ],
+    [
+      1.0,
+      []
+    ]
+  ]
+};
+const GROUPS = { I:'Non-acrobatic elements', II:'Acrobatic elements forward', III:'Acrobatic elements backward', IV:'Single salto forward and backward with 1 or more turns' };
+let state={gymnasts:[],vaultSecondAllowed:false}, selectedId=null, currentFile='';
+const $=id=>document.getElementById(id);
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function newId(){return crypto.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2)}`}
+function gymnast(){return state.gymnasts.find(g=>g.id===selectedId)}
+function floorOptions(group){return FLOOR[group].flatMap(([value,items])=>items.map(([number,name])=>({group,number,name,value,letter:'ABCDEFGHIJ'[Math.round(value*10)-1]})))}
+function normalizeFloorSettings(settings = {}) {
+  return {
+    balanceOutside: [61, 62].includes(settings.balanceOutside) ? settings.balanceOutside : null,
+    connections: Array.from({length: 7}, (_, index) => {
+      const link = settings.connections?.[index];
+      return {connected: !!link?.connected};
+    })
+  };
+}
+function normalizeHighBarSettings(settings = {}) {
+  return {connections:Array.from({length:7},(_,index)=>({connected:settings.connections?.[index]?.connected === true}))};
+}
+function normalizeRingsSettings(settings = {}) {
+  return {connections:Array.from({length:7},(_,index)=>({connected:settings.connections?.[index]?.connected === true}))};
+}
+function normalizeGymnast(g, legacyCategory=''){
+  const legacyFloor=Array.isArray(g.elements)?g.elements.map(x=>x?{group:x.group||x.eg,number:x.number??null}:null):null;
+  const apparatus=Array.isArray(g.apparatus)?[...new Set(g.apparatus.filter(a=>APPARATUS.includes(a)))]:legacyFloor?['Floor']:[];
+  const exercises=Object.fromEntries(APPARATUS.map(a=>{
+    const saved=Array.isArray(g.exercises?.[a])?g.exercises[a]:a==='Floor'?legacyFloor:null;
+    return [a,Array.from({length:a==='Vault'?2:8},(_,i)=>saved?.[i]||null)];
+  }));
+  return {id:g.id||newId(),name:g.name||'',gender:g.gender||'Male',birthDate:g.birthDate||'',category:g.category||legacyCategory,apparatus,exercises,floorSettings:normalizeFloorSettings(g.floorSettings),highBarSettings:normalizeHighBarSettings(g.highBarSettings),ringsSettings:normalizeRingsSettings(g.ringsSettings),vaultSettings:{secondAdded:!!g.vaultSettings?.secondAdded},activeApparatus:apparatus.includes(g.activeApparatus)?g.activeApparatus:apparatus[0]||null};
+}
+function vaultExercise(g){
+  g.vaultSettings||={secondAdded:false};
+  const allowed=!!state.vaultSecondAllowed, added=allowed&&g.vaultSettings.secondAdded;
+  const cards=Array.from({length:added?2:1},(_,i)=>{
+    const saved=g.exercises.Vault[i], group=saved?.group||'', current=VAULT_ROWS.find(o=>o.group===group&&o.number===saved?.number);
+    return `<article class="floor-card"><div class="floor-card-head"><strong>Vault ${i+1}</strong><span>${current?`D ${current.value.toFixed(1)}`:'—'}</span></div><label class="element-label" for="vgroup${i}">Element Group</label><select id="vgroup${i}" data-vgroup="${i}"><option value="">Choose group</option>${Object.entries(VAULT_GROUPS).map(([key,title])=>`<option value="${key}" ${group===key?'selected':''}>${key} · ${title}</option>`).join('')}</select><label class="element-label" for="vault${i}">Vault</label><select id="vault${i}" data-vault="${i}" ${group?'':'disabled'}><option value="">Choose vault</option>${VAULT_ROWS.filter(o=>o.group===group).map(o=>`<option value="${o.number}" ${current?.number===o.number?'selected':''}>${o.number}. ${esc(o.name)} · ${o.value.toFixed(1)}</option>`).join('')}</select>${current?.sourceGroup==='V'?'<div class="status">Source table EG V · round off entry</div>':''}</article>`;
+  }).join('');
+  return `<section class="vault-settings"><h2>Vault</h2><label class="apparatus-option"><input id="secondAllowed" type="checkbox" ${allowed?'checked':''}> Allow two vaults in this competition</label>${allowed&&!added?'<button class="secondary" id="addSecondVault">+ Add second vault</button>':''}${added?'<button class="secondary" id="removeSecondVault">Remove second vault</button>':''}</section><div class="floor-grid">${cards}</div>`;
+}
+function renderAthletes(){ $('athleteCount').textContent=String(state.gymnasts.length).padStart(2,'0'); $('gymnastList').innerHTML=state.gymnasts.map(g=>`<div class="cardrow"><button class="cardpick ${g.id===selectedId?'active':''}" data-select="${esc(g.id)}" aria-current="${g.id===selectedId}">${esc(g.name||'Unnamed gymnast')}<small>${esc(g.category||'No category')} · ${g.apparatus.length} apparatus</small></button><button class="del-card" data-delete="${esc(g.id)}" title="Delete athlete" aria-label="Delete ${esc(g.name||'unnamed athlete')}">×</button></div>`).join('')||'<p class="empty">No athletes in this project.</p>';document.querySelectorAll('[data-select]').forEach(b=>b.onclick=()=>{selectedId=b.dataset.select;if(!window.projectFiles)changed();render()});document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{state.gymnasts=state.gymnasts.filter(g=>g.id!==b.dataset.delete);selectedId=state.gymnasts[0]?.id||null;changed();render()}) }
+// Floor rules supplied by the user: Article 10.2.2.
+// Infer counter rotation only where the selected catalog description is unambiguous.
+function floorIsCounterSalto(left, right) {
+  const leftDirection = /^(?:Double |Triple )?Salto (forward|backward)\b/i.exec(left?.name || '');
+  const rightDirection = /^(?:Double |Triple )?Salto (forward|backward)\b/i.exec(right?.name || '');
+  if (!leftDirection || !rightDirection) return false;
+  if (/also|\bor\b/i.test(left.name) && /twist|turn/i.test(left.name)) return false;
+  const twist = /(?:with )?(\d+)\/(\d+) (?:twist|turn)/i.exec(left.name);
+  let halfTurns = twist ? 2*Number(twist[1])/Number(twist[2]) : /½ (?:twist|turn)/i.test(left.name) ? 1 : 0;
+  if (!Number.isInteger(halfTurns)) return false;
+  const sameRelativeRotation = leftDirection[1].toLowerCase() === rightDirection[1].toLowerCase();
+  return halfTurns % 2 === 0 ? !sameRelativeRotation : sameRelativeRotation;
+}
+function floorConnectionResult(left, right, link, leftCounts = true, rightCounts = true) {
+  if (!link?.connected) return {bonus: 0, reason: 'Not connected'};
+  if (!left || !right) return {bonus: 0, reason: 'Choose both elements'};
+  if (!leftCounts || !rightCounts) return {bonus: 0, reason: 'Both elements must count for difficulty'};
+  if (left.group === 'I' || right.group === 'I') return {bonus: 0, reason: 'Acrobatic elements only'};
+  if (floorIsCounterSalto(left,right)) return {bonus: 0, reason: 'Counter saltos receive no connection bonus'};
+  if (left.group === 'IV' && right.group === 'IV') {
+    return {bonus: 0, reason: 'Directly connected single saltos with turns receive no bonus'};
+  }
+  const low = Math.min(left.value, right.value);
+  const high = Math.max(left.value, right.value);
+  if (low >= 0.4) return {bonus: 0.2, reason: 'D or higher + D or higher'};
+  if (high >= 0.4 && low >= 0.2) return {bonus: 0.1, reason: 'D or higher + B or C'};
+  return {bonus: 0, reason: 'Difficulty combination does not qualify'};
+}
+function floorScore(g) {
+  const values = g.exercises.Floor || Array(8).fill(null);
+  const selected = Array.from({length: 8}, (_, index) => {
+    const entry = values[index];
+    return entry && FLOOR[entry.group] ? floorOptions(entry.group).find(row => row.number === entry.number) : undefined;
+  });
+  const settings = normalizeFloorSettings(g.floorSettings);
+  const excluded = new Set();
+  const warnings = [];
+  const limitFamily = (predicate, message) => {
+    const matches = selected.map((row, index) => ({row, index})).filter(({row}) => row && predicate(row));
+    if (matches.length <= 1) return;
+    const highest = matches.reduce((best, item) => item.row.value > best.row.value ? item : best);
+    matches.forEach(({index}) => {if (index !== highest.index) excluded.add(index);});
+    warnings.push(message + ' Only the highest-value element is counted.');
+  };
+  limitFamily(row => row.group === 'I' && row.number <= 48 && ![19, 31].includes(row.number),
+    'Maximum one strength element (I.1–I.48, except I.19 and I.31).');
+  limitFamily(row => row.group === 'I' && /circle|flair|Russian/i.test(row.name),
+    'Maximum one circle, flair or Russian element.');
+  const counting = selected.map((row, index) => excluded.has(index) ? undefined : row);
+  const difficulty = counting.reduce((sum, row) => sum + (row?.value || 0), 0);
+  const groupsUsed = new Set(counting.filter(Boolean).map(row => row.group));
+  let groupCredit = 0;
+  for (const group of Object.keys(GROUPS)) {
+    const matches = counting.filter(row => row?.group === group);
+    if (matches.length) groupCredit += group === 'I' || matches.some(row => row.value >= 0.4) ? 0.5 : 0.3;
+  }
+  const links = settings.connections.map((link, index) => floorConnectionResult(
+    selected[index], selected[index+1], link, !!counting[index], !!counting[index+1]));
+  const connection = links.reduce((sum, link) => sum + link.bonus, 0);
+  const isMultiple = row => /double salto|triple salto/i.test(row?.name || '');
+  if (selected[7]?.group === 'I') warnings.push('The final element cannot be from EG I.');
+  if (!counting.some(isMultiple)) warnings.push('A multiple salto is required inside the 8 counting elements.');
+  if (/\bsenior\w*\b/i.test(g.category || '') && !isMultiple(counting[7])) {
+    warnings.push('Seniors must perform a multiple salto as the final element.');
+  }
+  if (!selected.some(row => row?.group === 'I' && [61, 62].includes(row.number)) && !settings.balanceOutside) {
+    warnings.push('A one-leg balance (I.61 or I.62) is required; it may be performed outside the counting 8 elements.');
+  }
+  return {selected, counting, excluded, settings, difficulty, groupCredit, groupsUsed, links, connection,
+    baseD: difficulty + groupCredit + connection, warnings};
+}
+function floorExercise(g) {
+  const score = floorScore(g);
+  const {selected, settings, difficulty, groupCredit, groupsUsed, connection, baseD, warnings} = score;
+  g.floorSettings = settings;
+  const cards = selected.map((current, index) => {
+    const group = g.exercises.Floor[index]?.group || '';
+    const card = `<article class="floor-card">
+      <div class="floor-card-head"><strong>Element ${index+1}${index===7?' · Final element':''}</strong>
+        <span>${current ? current.letter+' · '+current.value.toFixed(1) : '—'}${score.excluded.has(index)?' · Not counted':''}</span></div>
+      <label class="element-label" for="group${index}">Element Group</label>
+      <select data-group="${index}" id="group${index}"><option value="">Choose group</option>
+        ${Object.entries(GROUPS).map(([key,title])=>`<option value="${key}" ${group===key?'selected':''}>${key} · ${esc(title)}</option>`).join('')}</select>
+      <label class="element-label" for="element${index}">Element</label>
+      <select data-element="${index}" id="element${index}" ${group?'':'disabled'}><option value="">Choose element</option>
+        ${FLOOR[group]?floorOptions(group).map(row=>`<option value="${row.number}" ${current?.number===row.number?'selected':''}>${row.number}. ${esc(row.name)} · ${row.letter} (${row.value.toFixed(1)})</option>`).join(''):''}</select>
+    </article>`;
+    if (index === 7) return card;
+    const link = settings.connections[index];
+    const result = score.links[index];
+    return card + `<div class="floor-connection">
+      <button id="floorConnect${index}" class="${link.connected?'primary':'secondary'}" data-floor-connect="${index}"
+        aria-pressed="${link.connected}" aria-label="Connect elements ${index+1} and ${index+2}">
+        ${link.connected?'Connected':'Connect'} ${index+1} ↔ ${index+2}</button>
+      ${link.connected?`<span class="connection-result" role="status">+${result.bonus.toFixed(1)} · ${esc(result.reason)}</span>
+`:''}
+    </div>`;
+  }).join('');
+  return `<div class="score-strip floor-score-strip">
+    <div class="score-box"><small>Element difficulty</small><strong>${difficulty.toFixed(1)}</strong></div>
+    <div class="score-box"><small>Element groups</small><strong>${groupsUsed.size}/4</strong></div>
+    <div class="score-box"><small>Group credit</small><strong>${groupCredit.toFixed(1)}</strong></div>
+    <div class="score-box"><small>Connection</small><strong>${connection.toFixed(1)}</strong></div>
+    <div class="score-box base-d-score"><small>Base D score</small><strong>${baseD.toFixed(1)}</strong></div>
+    <div class="score-box"><small>Selected</small><strong>${selected.filter(Boolean).length}/8</strong></div>
+  </div>
+  ${groupsUsed.size<4?'<div class="group-error" role="alert">Missing some element groups</div>':''}
+  <div class="notice">Base D = element difficulty + group credit + connection bonus. Floor has no dismount requirement credit.</div>
+  ${warnings.length?`<div class="hybrid-alerts">${warnings.map(warning=>`<div class="incomplete-tag">${esc(warning)}</div>`).join('')}</div>`:''}
+  <div class="floor-balance"><label class="element-label" for="floorBalanceOutside">Balance outside the counting 8 elements</label>
+    <select id="floorBalanceOutside"><option value="">Not performed outside the 8</option>
+      ${floorOptions('I').filter(row=>[61,62].includes(row.number)).map(row=>`<option value="${row.number}" ${settings.balanceOutside===row.number?'selected':''}>I.${row.number} · ${esc(row.name)}</option>`).join('')}</select>
+    <div class="status">Records the balance requirement only; adds no difficulty or group credit.</div>
+  </div>
+  <div class="notice">Connect adjacent elements when performed directly. Eligible connection bonuses are calculated automatically.</div>
+  <div class="floor-grid">${cards}</div>`;
+}
+function bindFloorControls(g, panel) {
+  const resetLinks = index => {
+    for (const linkIndex of [index-1, index]) {
+      if (linkIndex >= 0 && linkIndex < 7) g.floorSettings.connections[linkIndex] = {connected:false};
+    }
+  };
+  panel.querySelectorAll('[data-group]').forEach(control => control.onchange = () => {
+    const index = Number(control.dataset.group);
+    g.exercises.Floor[index] = control.value ? {group:control.value, number:null} : null;
+    resetLinks(index); changed(); renderEditor();
+  });
+  panel.querySelectorAll('[data-element]').forEach(control => control.onchange = () => {
+    const index = Number(control.dataset.element);
+    g.exercises.Floor[index] = {group:g.exercises.Floor[index]?.group, number:control.value?Number(control.value):null};
+    resetLinks(index); changed(); renderEditor();
+  });
+  panel.querySelectorAll('[data-floor-connect]').forEach(control => control.onclick = () => {
+    const index = Number(control.dataset.floorConnect);
+    g.floorSettings.connections[index] = {connected:!g.floorSettings.connections[index].connected};
+    changed(); renderEditor();
+  });
+  $('floorBalanceOutside').onchange = event => {
+    g.floorSettings.balanceOutside = event.target.value ? Number(event.target.value) : null;
+    changed(); renderEditor();
+  };
+}
+// Dismount requirement credit: A–C = 0, D = 0.4, E and above = 1.0.
+// Element difficulty is counted separately; Floor does not use this helper.
+function dismountCredit(element) {
+  if (element?.group !== 'IV' || element.value < 0.4) return 0;
+  return element.value >= 0.5 ? 1.0 : 0.4;
+}
+// Pommel Horse combined-element rules from the user's supplied Article d.1–d.3.
+const POMMEL_COMPONENTS = {
+  circle: 'Circle on one pommel (with or without ¼ turn)',
+  DSB: 'Direct Stöckli B (DSB)', DSA: 'Direct Stöckli A (DSA)',
+  Br: 'Bertoncelj', Dv: 'Davtyan',
+  R18: 'Russian 180° or 270° (B)', R36: 'Russian 360° or 540° (C)',
+  R72: 'Russian 720° or 900° (D)', R108: 'Russian 1080° (E)'
+};
+function normalizePommelCombination(raw = {}) {
+  return {
+    steps: Array.from({length: 3}, (_, index) => Object.hasOwn(POMMEL_COMPONENTS, raw.steps?.[index]) ? raw.steps[index] : ''),
+    separatedBefore: raw.separatedBefore === true,
+    dsaTurns: raw.dsaTurns === true,
+    dsbFinish: raw.dsbFinish === true
+  };
+}
+function pommelCombinationResult(raw) {
+  const combination = normalizePommelCombination(raw);
+  const steps = combination.steps;
+  const russianIndexes = steps.flatMap((step, index) => step.startsWith('R') ? [index] : []);
+  const kind = russianIndexes.length ? 'combined' : 'flop';
+  const errors = [];
+  if (!steps.length || steps.some(step => !step)) errors.push('Choose every component of the sequence.');
+  if (steps.some((step,index) => index > 1 && step && step === steps[index-1] && step === steps[index-2])) {
+    errors.push('The same component cannot occur three times in direct succession.');
+  }
+  if (steps.some((step,index) => step === 'DSA' && index !== steps.length-1)) errors.push('DSA may appear only at the end of the sequence.');
+  if (steps.some((step,index) => ['Br','Dv'].includes(step) && index !== 0)) errors.push('Bertoncelj or Davtyan may appear only at the beginning.');
+  const special = ['Br','Dv'].includes(steps[0]);
+  let value = 0;
+  if (kind === 'flop') {
+    if (steps.length !== 3) errors.push('A flop sequence must contain exactly 3 components.');
+    if (steps.some(step => !['circle','DSB','DSA','Br','Dv'].includes(step))) errors.push('Invalid flop component.');
+    if (special && steps[1] !== 'circle') errors.push('Bertoncelj or Davtyan must be followed by a circle on one pommel.');
+    if (steps.length === 3) value = special ? 0.5 : 0.4;
+  } else {
+    if (russianIndexes.length !== 1) errors.push('A combined sequence must contain exactly one Russian component.');
+    const russianIndex = russianIndexes[0];
+    const russianValue = {R18:2,R36:3,R72:4,R108:5}[steps[russianIndex]] || 0;
+    if (special) {
+      if (steps.length !== 3 || steps[1] !== 'circle' || russianIndex !== 2) {
+        errors.push('Use Bertoncelj or Davtyan + circle + Russian, in that order.');
+      }
+      value = (russianValue+3)/10;
+    } else {
+      const flops = steps.filter(step => !step.startsWith('R'));
+      if (![1,2].includes(flops.length) || ![0,steps.length-1].includes(russianIndex)) {
+        errors.push('Use 1 or 2 consecutive circle/DSB/DSA components, before or after the Russian.');
+      }
+      if (flops.some(step => !['circle','DSB','DSA'].includes(step))) errors.push('Invalid component alongside the Russian.');
+      if (russianValue === 2 && flops.length === 1) errors.push('Russian 180°/270° requires two consecutive circle components for a combined value.');
+      value = (russianValue+flops.length)/10;
+    }
+  }
+  if (errors.length) value = 0;
+  const letter = value ? 'ABCDEFGHIJ'[Math.round(value*10)-1] : '';
+  return {group:'II', number:null, kind, value, letter, errors, combination,
+    name:steps.map(step => POMMEL_COMPONENTS[step] || '…').join(' + ')};
+}
+function pommelSupport(entry, row) {
+  if (row?.group === 'III') return 'other';
+  if (/handstand/i.test(row?.name || '')) return 'handstand';
+  if (['end','between'].includes(entry?.russianLocation)) return 'other';
+  if (entry?.russianLocation === 'one') return 'one';
+  if (row?.group === 'II' && row.number === 44) return 'one';
+  return /on (?:1|one) pommel|on one pommel/i.test(row?.name || '') ? 'one' : 'other';
+}
+// Special repetitions a–j from the additional text supplied by the user.
+const POMMEL_VARIANTS = {
+  'III.22': [['nin-reyes','Nin Reyes'],['titov','Titov']],
+  'III.23': [['nin-reyes-2','Nin Reyes 2'],['keikha-4','Keikha 4']],
+  'IV.1': [['circle','Wende from circle'],['russian','Russian 180° / 270° to Wende']],
+  'IV.22': [['russian','Russian travel through handstand'],['bertoncelj','Bertoncelj through handstand (Targhetta)']]
+};
+function pommelRepetitionMeta(entry, row) {
+  const key = row ? `${row.group}.${row.number}` : '';
+  const options = POMMEL_VARIANTS[key];
+  const variant = options?.some(([value]) => value === entry?.variant) ? entry.variant : '';
+  const errors = [];
+  if (options && !variant) errors.push('Choose the performed variant for special repetition checks.');
+  const travelRussian = row?.group === 'III' && [57,58,59,64,65,70].includes(row.number);
+  let russian = !row?.kind && /Russian/i.test(row?.name || '');
+  if (key === 'IV.1' || key === 'IV.22') russian = variant === 'russian';
+  let location = '';
+  let locationOptions = [];
+  if (russian) {
+    if (travelRussian || key === 'IV.22') location = 'travel';
+    else if (row.group === 'IV' && [1,7,8,9].includes(row.number)) location = 'end';
+    else if (key === 'IV.10') location = 'one';
+    else if (row.group === 'II' && [85,91,92,93].includes(row.number)) location = 'end';
+    else {
+      locationOptions = row.group === 'II' && [110,111,112,113].includes(row.number)
+        ? [['one','On one pommel'],['between','Between pommels']]
+        : [['end','On the end'],['between','Between pommels'],['one','On one pommel']];
+      location = locationOptions.some(([value]) => value === entry?.russianLocation) ? entry.russianLocation : '';
+      if (!location) errors.push('Choose the Russian support location.');
+    }
+  }
+  const autoSohnBezugo = row?.kind
+    ? row.combination.steps.filter(step => ['Br','Dv'].includes(step)).length
+    : row?.group === 'II' && row.number === 66 ? 2
+    : row?.group === 'II' && [56,57,58,68,69,71,60].includes(row.number) ? 1
+    : key === 'IV.22' && variant === 'bertoncelj' ? 1 : 0;
+  const sohnBezugo = !row?.kind && row?.group !== 'IV' && [0,1,2].includes(entry?.sohnBezugo) ? entry.sohnBezugo : autoSohnBezugo;
+  const autoFlairs = !row?.kind && (/in flairs/i.test(row?.name || '') || (/flair/i.test(row?.name || '') && !/circle/i.test(row?.name || '')));
+  const flairs = !row?.kind && (typeof entry?.inFlairs === 'boolean' ? entry.inFlairs : autoFlairs);
+  const handstand = row?.group !== 'IV' && !row?.kind && (/handstand/i.test(row?.name || '') || key === 'II.60');
+  let family = '';
+  if (!row?.kind && row?.group === 'II' && [54,60].includes(row.number)) family = 'Busnari';
+  if (row?.group === 'III' && [64,65,70].includes(row.number)) family = '3/3 Russian travel';
+  if (row?.group === 'III' && [57,58,59].includes(row.number)) family = 'Tong Fei travel';
+  if ((key === 'III.22' && variant === 'nin-reyes') || (key === 'III.23' && variant === 'nin-reyes-2')) family = 'Nin Reyes travel';
+  return {variant,options,errors,russian,location,locationOptions,sohnBezugo,flairs,handstand,family,
+    crossTravel:row?.group === 'III' && [33,34,35,39,40,41].includes(row.number),
+    russianTravel:travelRussian,
+    spindleTravel:row?.group === 'III' && [17,22,23,29].includes(row.number),
+    fullSpindle:row?.group === 'II' && [28,29,30,34,35,36].includes(row.number)};
+}
+function applyPommelRepetitions(selected, values, excluded, messages) {
+  const meta = selected.map((row,index) => row ? pommelRepetitionMeta(values[index],row) : null);
+  meta.forEach((info,index) => {
+    if (info?.errors.length) {
+      excluded.add(index);
+      messages.push(...info.errors.map(error => `Element ${index+1}: ${error}`));
+    }
+  });
+  // The explicitly specified variant families count only their highest difficulty.
+  const families = new Set(meta.filter(Boolean).map(info => info.family).filter(Boolean));
+  for (const family of families) {
+    const matches = selected.flatMap((row,index) => row && !excluded.has(index) && meta[index]?.family === family ? [index] : []);
+    if (matches.length < 2) continue;
+    const best = matches.reduce((a,b) => selected[b].value > selected[a].value ? b : a);
+    for (const index of matches) if (index !== best) {
+      excluded.add(index);
+      messages.push(`Element ${index+1}: ${family} variations — only the highest difficulty counts (element ${best+1}).`);
+    }
+  }
+  const limits = [
+    ['crossTravel',2,'3/3 cross support travels (III.33–35, 39–41)'],
+    ['russian',2,'Russian wendeswings, including dismount'],
+    ['handstand',2,'handstand elements, excluding dismount'],
+    ['russianTravel',2,'3/3 Russian travels (III.57–59, 64–65, 70)'],
+    ['spindleTravel',2,'3/3 travels with spindle (III.17, 22–23, 29)'],
+    ['fullSpindle',2,'full spindle elements (II.28–30, 34–36)'],
+    ['sohnBezugo',2,'Sohn / Bezugo type elements'],
+    ['flairs',4,'elements in flairs, excluding dismount']
+  ];
+  const amount = (index,key) => key === 'flairs' && selected[index].group === 'IV' ? 0
+    : key === 'sohnBezugo' ? meta[index].sohnBezugo : Number(!!meta[index][key]);
+  const violations = indexes => {
+    const reasons = limits.filter(([key,max]) => indexes.reduce((sum,index) => sum+amount(index,key),0) > max)
+      .map(([,max,label]) => `Maximum ${max} ${label}.`);
+    for (const location of ['end','between']) {
+      if (indexes.filter(index => meta[index].russian && meta[index].location === location).length > 1) {
+        reasons.push(`Only one Russian ${location === 'end'?'on the end':'between pommels'} may count; the dismount has priority.`);
+      }
+    }
+    return reasons;
+  };
+  const candidates = selected.flatMap((row,index) => row && !excluded.has(index) ? [index] : []);
+  // At most eight positions: examine all subsets so overlapping limits cannot double-remove elements.
+  let best = [], bestValue = -1, bestDifficulty = -1;
+  const russianDismount = candidates.includes(7) && meta[7].russian;
+  for (let mask=0;mask<(1<<candidates.length);mask++) {
+    const indexes = candidates.filter((_,bit) => mask & (1<<bit));
+    if (russianDismount && !indexes.includes(7)) continue;
+    if (violations(indexes).length) continue;
+    const difficulty = indexes.reduce((sum,index) => sum+Math.round(selected[index].value*10),0);
+    let credit = indexes.includes(7) ? Math.round(dismountCredit(selected[7])*10) : 0;
+    for (const group of ['I','II','III']) {
+      const matches = indexes.filter(index => selected[index].group === group);
+      if (matches.length) credit += group === 'I' || matches.some(index => selected[index].value >= 0.4) ? 5 : 3;
+    }
+    const value = difficulty+credit;
+    if (value > bestValue || (value === bestValue && (difficulty > bestDifficulty || (difficulty === bestDifficulty && indexes.length > best.length)))) {
+      best=indexes;bestValue=value;bestDifficulty=difficulty;
+    }
+  }
+  for (const index of candidates) if (!best.includes(index)) {
+    excluded.add(index);
+    const reasons = violations([...best,index]);
+    messages.push(`Element ${index+1}: not counted. ${reasons.join(' ') || 'Special repetition limit.'}`);
+  }
+  return meta;
+}
+function pommelScore(g) {
+  const values = g.exercises['Pommel Horse'] || Array(8).fill(null);
+  const selected = values.map(entry => entry?.group === 'II' && entry.combination
+    ? pommelCombinationResult(entry.combination)
+    : POMMEL_ROWS.find(row => row.group === entry?.group && row.number === entry?.number));
+  const excluded = new Set();
+  const messages = [];
+  const usedSequences = new Set();
+  let onPommelAfterSequence = false;
+  selected.forEach((row,index) => {
+    if (!row) return;
+    if (row.kind) {
+      const errors = [...row.errors];
+      if (usedSequences.has(row.kind)) errors.push(`Only one ${row.kind === 'flop'?'flop':'combined flop/Russian'} sequence may count in an exercise.`);
+      if (errors.length) {
+        excluded.add(index);
+        messages.push(...errors.map(error => `Element ${index+1}: ${error}`));
+      } else usedSequences.add(row.kind);
+      onPommelAfterSequence = true;
+      return;
+    }
+    const support = pommelSupport(values[index], row);
+    if (onPommelAfterSequence && support === 'one') {
+      excluded.add(index);
+      messages.push(`Element ${index+1}: no additional element on one pommel is permitted after a sequence, except an element to handstand. Leave the single pommel before another such element.`);
+    }
+    if (support === 'other') onPommelAfterSequence = false;
+    const previous = selected[index-1];
+    const isCircle = element => element?.group === 'II' && [1,2,7,8,13,14].includes(element.number);
+    const repeatedDSB = row.group === 'II' && row.number === 44 && previous?.group === 'II' && previous.number === 44;
+    if ((isCircle(row) && isCircle(previous)) || repeatedDSB) {
+      excluded.add(index);
+      messages.push(`Element ${index+1}: a second circle or DSB in direct succession receives no additional value. Use the sequence editor for a qualifying combined element.`);
+    }
+  });
+  applyPommelRepetitions(selected, values, excluded, messages);
+  const counting = selected.map((row,index) => excluded.has(index) ? undefined : row);
+  const used = new Set(counting.filter(Boolean).map(row => row.group));
+  const difficulty = counting.reduce((sum,row) => sum+(row?.value || 0),0);
+  let groupCredit = dismountCredit(counting[7]);
+  for (const group of ['I','II','III']) {
+    const found = counting.filter(row => row?.group === group);
+    if (found.length) groupCredit += group === 'I' || found.some(row => row.value >= 0.4) ? 0.5 : 0.3;
+  }
+  return {selected, counting, excluded, used, difficulty, groupCredit, messages};
+}
+function pommelCombinationEditor(entry,index,result) {
+  const combination = result.combination;
+  return `<section class="pommel-combination" aria-label="Combined sequence for element ${index+1}">
+    <div class="status">${result.kind === 'flop'?'Flop':'Combined flop / Russian'} · ${result.value?result.letter+' ('+result.value.toFixed(1)+')':'No combined value'}</div>
+    <div class="pommel-steps">${combination.steps.map((step,stepIndex)=>`<div>
+      <label class="element-label" for="pommelStep${index}_${stepIndex}">Component ${stepIndex+1}</label>
+      <select id="pommelStep${index}_${stepIndex}" data-pommel-step="${index}" data-step-index="${stepIndex}">
+        <option value="">Choose component</option>${Object.entries(POMMEL_COMPONENTS).map(([key,title])=>`<option value="${key}" ${step===key?'selected':''}>${esc(title)}</option>`).join('')}
+      </select></div>`).join('')}</div>
+  </section>`;
+}
+function pommelElementOptions(row, entry, current) {
+  const selected = !entry?.combination && current?.number === row.number;
+  const variants = POMMEL_VARIANTS[`${row.group}.${row.number}`];
+  const meta = pommelRepetitionMeta(entry,row);
+  let choices = [];
+  let performed = '';
+  if (variants) {
+    choices = variants;
+    performed = entry?.variant || '';
+  } else if (meta.locationOptions.length) {
+    choices = meta.locationOptions.map(([value,title]) => ['@'+value, row.name+' · '+title]);
+    performed = entry?.russianLocation ? '@'+entry.russianLocation : '';
+  } else if (/circle/i.test(row.name) && /flair/i.test(row.name) && row.group !== 'IV') {
+    choices = [['@circle',row.name+' · Circles'],['@flair',row.name+' · Flairs']];
+    performed = meta.flairs ? '@flair' : '@circle';
+  }
+  if (!choices.length) return `<option value="${row.number}" ${selected?'selected':''}>${row.number}. ${esc(row.name)} · ${row.letter} (${row.value.toFixed(1)})</option>`;
+  return `${selected&&!performed?`<option value="${row.number}" selected disabled>${row.number}. Choose performed variant</option>`:''}${choices.map(([value,title])=>`<option value="${row.number}:${value}" ${selected&&performed===value?'selected':''}>${row.number}. ${esc(title)} · ${row.letter} (${row.value.toFixed(1)})</option>`).join('')}`;
+}
+function pommelExercise(g) {
+  const values = g.exercises['Pommel Horse'];
+  const score = pommelScore(g);
+  const {selected,used,difficulty,groupCredit,messages} = score;
+  const cards = values.map((entry,index) => {
+    const group = entry?.group || '';
+    const current = selected[index];
+    return `<article class="floor-card">
+      <div class="floor-card-head"><strong>Element ${index+1}${index===7?' · Dismount':''}</strong>
+        <span>${current?.value?current.letter+' · '+current.value.toFixed(1):'—'}${score.excluded.has(index)?' · Not counted':''}</span></div>
+      <label class="element-label" for="pgroup${index}">Element Group</label>
+      <select id="pgroup${index}" data-pgroup="${index}"><option value="">Choose group</option>${Object.entries(POMMEL_GROUPS).map(([key,title])=>`<option value="${key}" ${group===key?'selected':''}>${key} · ${esc(title)}</option>`).join('')}</select>
+      <label class="element-label" for="pelement${index}">Element</label>
+      <select id="pelement${index}" data-pelement="${index}" ${group?'':'disabled'}><option value="">Choose element</option>
+        ${group==='II'?`<option value="combined" ${entry?.combination?'selected':''}>Build flop / combined sequence on one pommel…</option>`:''}
+        ${POMMEL_ROWS.filter(row=>row.group===group).map(row=>pommelElementOptions(row,entry,current)).join('')}
+      </select>
+    </article>
+    ${entry?.combination&&current?.kind?pommelCombinationEditor(entry,index,current):''}`;
+  }).join('');
+  return `<div class="score-strip">
+    <div class="score-box"><small>Element difficulty</small><strong>${difficulty.toFixed(1)}</strong></div>
+    <div class="score-box"><small>Element groups</small><strong>${used.size}/4</strong></div>
+    <div class="score-box"><small>Group credit</small><strong>${groupCredit.toFixed(1)}</strong></div>
+    <div class="score-box base-d-score"><small>Base D score</small><strong>${(difficulty+groupCredit).toFixed(1)}</strong></div>
+    <div class="score-box"><small>Selected</small><strong>${selected.filter(Boolean).length}/8</strong></div>
+  </div>
+  ${used.size<4?'<div class="group-error" role="alert">Missing some element groups</div>':''}
+  ${selected[7]&&selected[7].group!=='IV'?'<div class="group-error">The final element must be a dismount (EG IV).</div>':''}
+  ${messages.length?`<div class="hybrid-alerts">${messages.map(message=>`<div class="incomplete-tag">${esc(message)}</div>`).join('')}</div>`:''}
+  <div class="notice">Valid flop and combined sequences count as one element. Repetition limits are applied automatically.</div>
+  <div class="floor-grid">${cards}</div>`;
+}
+function bindPommelControls(g,panel) {
+  const values = g.exercises['Pommel Horse'];
+  const refresh = () => {changed();renderEditor();};
+  panel.querySelectorAll('[data-pgroup]').forEach(control => control.onchange = () => {
+    values[Number(control.dataset.pgroup)] = control.value ? {group:control.value,number:null} : null;
+    refresh();
+  });
+  panel.querySelectorAll('[data-pelement]').forEach(control => control.onchange = () => {
+    const index = Number(control.dataset.pelement);
+    const [number, variant] = control.value.split(':');
+    const performed = ['@one','@between','@end'].includes(variant) ? {russianLocation:variant.slice(1)}
+      : ['@circle','@flair'].includes(variant) ? {inFlairs:variant==='@flair'}
+      : variant ? {variant} : {};
+    values[index] = control.value === 'combined'
+      ? {group:'II',number:null,combination:normalizePommelCombination()}
+      : {group:values[index]?.group,number:number?Number(number):null,...performed};
+    refresh();
+  });
+  panel.querySelectorAll('[data-pommel-step]').forEach(control => control.onchange = () => {
+    const combination = normalizePommelCombination(values[Number(control.dataset.pommelStep)].combination);
+    combination.steps[Number(control.dataset.stepIndex)] = control.value;
+    values[Number(control.dataset.pommelStep)].combination = combination;
+    refresh();
+  });
+
+}
+// Rings rules supplied by the user. Held swing handstands: FIG MAG NL1, August 2025, p. 5.
+const RINGS_SWING_HANDSTANDS = [75,81,86,87,88];
+// Honma + handstand (I.87 / I.88) contains an intervening Honma, not a direct swing from Yamawaki/Jonasson.
+const RINGS_DIRECT_SWING_HANDSTANDS = [75,81,86];
+function ringsSwingHandstand(row) {
+  return row?.group === 'I' && RINGS_SWING_HANDSTANDS.includes(row.number);
+}
+function ringsConnectionResult(left,right,link,leftCounts=true,rightCounts=true) {
+  if (!link?.connected) return {upgrade:0,reason:'Not connected'};
+  if (!left || !right) return {upgrade:0,reason:'Choose both elements'};
+  if (!leftCounts || !rightCounts) return {upgrade:0,reason:'Both elements must count for difficulty'};
+  if (left.group === 'I' && [44,45].includes(left.number) && right.group === 'I' && RINGS_DIRECT_SWING_HANDSTANDS.includes(right.number)) {
+    return {upgrade:0.1,reason:`${left.number===44?'Yamawaki':'Jonasson'} upgraded ${left.letter} → ${'ABCDEFGHIJ'[Math.round(left.value*10)]}`};
+  }
+  return {upgrade:0,reason:'Requires Yamawaki or Jonasson directly to a held swing handstand'};
+}
+function ringsScore(g) {
+  const values=g.exercises.Rings || [];
+  const settings=normalizeRingsSettings(g.ringsSettings);
+  const isJunior=/\b(?:junior\w*|jr)\b/i.test(g.category || '');
+  const selected=Array.from({length:8},(_,index)=>{
+    const entry=values[index];
+    const groups=index===7?['IV']:['I','II','III'];
+    return RINGS_ROWS.find(row=>row.group===entry?.group && row.number===entry?.number && groups.includes(row.group));
+  });
+  const seen=new Set(), excluded=new Set(), messages=[];
+  let strengthRun=0;
+  selected.forEach((row,index)=>{
+    if (!row) return;
+    if (['II','III'].includes(row.group)) strengthRun++;
+    else strengthRun=0;
+    const key=`${row.group}.${row.number}`;
+    if (seen.has(key)) {
+      excluded.add(index);
+      messages.push(`Element ${index+1}: repeated element ${key} — not counted.`);
+    }
+    seen.add(key);
+    if (strengthRun>3) {
+      excluded.add(index);
+      messages.push(`Element ${index+1}: fourth or subsequent consecutive EG II / III element — not counted.`);
+    }
+    if (isJunior && row.juniorProhibited) excluded.add(index);
+  });
+  const links=settings.connections.map((link,index)=>ringsConnectionResult(selected[index],selected[index+1],link,
+    !!selected[index]&&!excluded.has(index),!!selected[index+1]&&!excluded.has(index+1)));
+  const eligible=selected.map((row,index)=>{
+    if (!row || excluded.has(index)) return undefined;
+    const upgrade=links[index]?.upgrade || 0;
+    if (!upgrade) return row;
+    const value=(Math.round(row.value*10)+1)/10;
+    return {...row,baseValue:row.value,baseLetter:row.letter,value,letter:'ABCDEFGHIJ'[Math.round(value*10)-1],upgraded:true};
+  });
+  const used=new Set(eligible.filter(Boolean).map(row=>row.group));
+  const difficulty=eligible.reduce((total,row)=>total+(row?.value || 0),0);
+  let groupCredit=dismountCredit(eligible[7]);
+  for(const group of ['I','II','III']){
+    const matches=eligible.slice(0,7).filter(row=>row?.group===group);
+    if(matches.length)groupCredit+=group==='I'||matches.some(row=>row.value>=0.4)?0.5:0.3;
+  }
+  return {selected,eligible,excluded,messages,settings,links,used,difficulty,groupCredit,
+    hasSwingHandstand:eligible.some(ringsSwingHandstand),isJunior,
+    invalidJunior:selected.some(row=>isJunior&&row?.juniorProhibited)};
+}
+function renderRings(g) {
+  const panel=$('exercisePanel');
+  const values=g.exercises.Rings;
+  const score=ringsScore(g);
+  const {selected,eligible,excluded,messages,settings,used,difficulty,groupCredit,hasSwingHandstand,isJunior,invalidJunior}=score;
+  g.ringsSettings=settings;
+  const missing=used.size<4;
+  panel.classList.toggle('missing-groups',missing||invalidJunior||excluded.size>0||!hasSwingHandstand);
+  const cards=values.map((entry,index)=>{
+    const group=index===7?'IV':['I','II','III'].includes(entry?.group)?entry.group:'';
+    const current=selected[index], counted=eligible[index];
+    const groups=index===7?['IV']:['I','II','III'];
+    const options=RINGS_ROWS.filter(row=>row.group===group).sort((a,b)=>a.value-b.value||a.number-b.number)
+      .map(row=>`<option value="${row.number}" ${current?.number===row.number?'selected':''} ${isJunior&&row.juniorProhibited?'disabled':''}>${row.number}. ${esc(row.name)} · ${row.letter} (${row.value.toFixed(1)})${row.juniorProhibited?' · Prohibited for juniors':''}</option>`).join('');
+    const card=`<article class="floor-card">
+      <div class="floor-card-head"><strong>Element ${index+1}${index===7?' · Dismount':''}</strong><span>${counted?.upgraded?counted.letter+' · '+counted.value.toFixed(1)+' · Upgraded from '+counted.baseLetter:current?current.letter+' · '+current.value.toFixed(1):'—'}${excluded.has(index)?' · Not counted':''}</span></div>
+      <label class="element-label" for="ringsGroup${index}">Element Group</label>
+      <select id="ringsGroup${index}" data-rings-group="${index}" ${index===7?'disabled':''}>${index===7?'':'<option value="">Choose group</option>'}
+        ${groups.map(key=>`<option value="${key}" ${key===group?'selected':''}>${key} · ${esc(RINGS_GROUPS[key])}</option>`).join('')}</select>
+      <label class="element-label" for="ringsElement${index}">Element</label>
+      <select id="ringsElement${index}" data-rings-element="${index}" ${group?'':'disabled'}><option value="">Choose element</option>${options}</select>
+    </article>`;
+    if(index===7||current?.group!=='I'||![44,45].includes(current.number))return card;
+    const link=settings.connections[index],result=score.links[index];
+    return card+`<div class="floor-connection">
+      <button id="ringsConnect${index}" class="${link.connected?'primary':'secondary'}" data-rings-connect="${index}" aria-pressed="${link.connected}" aria-label="Connect Rings elements ${index+1} and ${index+2}">${link.connected?'Connected':'Connect to handstand'} ${index+1} ↔ ${index+2}</button>
+      ${link.connected?`<span class="connection-result" role="status">${result.upgrade?'+0.1 · ':''}${esc(result.reason)}</span>`:''}
+    </div>`;
+  }).join('');
+  panel.innerHTML=`<div class="score-strip">
+    <div class="score-box"><small>Element difficulty</small><strong>${difficulty.toFixed(1)}</strong></div>
+    <div class="score-box"><small>Element groups</small><strong>${used.size}/4</strong></div>
+    <div class="score-box"><small>Group credit</small><strong>${groupCredit.toFixed(1)}</strong></div>
+    <div class="score-box base-d-score"><small>Base D score</small><strong>${(difficulty+groupCredit).toFixed(1)}</strong></div>
+    <div class="score-box"><small>Selected</small><strong>${selected.filter(Boolean).length}/8</strong></div>
+  </div>
+  ${missing?'<div class="group-error" role="alert">Missing some element groups</div>':''}
+  ${!hasSwingHandstand?'<div class="group-error" role="alert">One swing to handstand held for 2 seconds is required inside the 8 counting elements.</div>':''}
+  ${invalidJunior?'<div class="group-error" role="alert">Exercise contains an element prohibited for juniors.</div>':''}
+  ${messages.length?`<div class="hybrid-alerts">${messages.map(message=>`<div class="incomplete-tag">${esc(message)}</div>`).join('')}</div>`:''}
+  <div class="notice">Base D includes counting element difficulty and group credit. Yamawaki / Jonasson upgrades are included in element difficulty.</div>
+  <div class="floor-grid">${cards}</div>`;
+  const resetLinks=index=>{
+    for(const linkIndex of [index-1,index])if(linkIndex>=0&&linkIndex<7)settings.connections[linkIndex]={connected:false};
+  };
+  panel.querySelectorAll('[data-rings-group]').forEach(control=>control.onchange=()=>{
+    const index=Number(control.dataset.ringsGroup);
+    values[index]=control.value?{group:control.value,number:null}:null;
+    resetLinks(index);changed();renderEditor();
+  });
+  panel.querySelectorAll('[data-rings-element]').forEach(control=>control.onchange=()=>{
+    const index=Number(control.dataset.ringsElement);
+    values[index]={group:index===7?'IV':values[index]?.group,number:control.value?Number(control.value):null};
+    resetLinks(index);changed();renderEditor();
+  });
+  panel.querySelectorAll('[data-rings-connect]').forEach(control=>control.onclick=()=>{
+    const index=Number(control.dataset.ringsConnect);
+    settings.connections[index]={connected:!settings.connections[index].connected};
+    changed();renderEditor();
+  });
+}
+// Parallel Bars repetition rules supplied by the user.
+const PARALLEL_SALTO_FAMILIES = {
+  I: [[24,30], [34,35], [51,52,59,60]],
+  II: [[47,48], [101,104,106,107,111,117], [113,114]],
+  III: [[59,60], [70,71,72,77,78,83], [122,123], [125,126]],
+  IV: [[5,6], [11,18], [33,34], [45,46,47]]
+};
+const PARALLEL_HANDSTAND_LIMITS = [
+  {group:'III',numbers:[21,22,29,30,42,46,48],label:'Giant swings through handstand'},
+  {group:'III',numbers:[106,107,108,114,119,120,130,131,137],label:'Felge swings through handstand'},
+  {group:'I',numbers:[5,6,11,12,15,17,18],label:'Front uprise through handstand elements'}
+];
+function parallelBarsScore(g) {
+  const values = g.exercises['Parallel Bars'] || [];
+  const isJunior = /\b(?:junior\w*|jr)\b/i.test(g.category || '');
+  const selected = Array.from({length:8},(_,index) => {
+    const entry = values[index];
+    const groups = index === 7 ? ['IV'] : ['I','II','III'];
+    return PARALLEL_BARS_ROWS.find(row => row.group === entry?.group && row.number === entry?.number && groups.includes(row.group));
+  });
+  const excluded = new Set();
+  const messages = [];
+  selected.forEach((row,index) => {if (isJunior && row?.juniorProhibited) excluded.add(index);});
+  const keepHighest = (indexes,maximum,label) => {
+    if (indexes.length <= maximum) return;
+    const ordered = [...indexes].sort((a,b) => selected[b].value-selected[a].value || a-b);
+    ordered.slice(maximum).forEach(index => {
+      excluded.add(index);
+      messages.push(`Element ${index+1}: ${label} — not counted; ${maximum===1?'only the highest difficulty variant counts':'maximum two may count'}.`);
+    });
+  };
+  // Families are scoped to one EG; different starting actions and twists remain distinct.
+  for (const [group,families] of Object.entries(PARALLEL_SALTO_FAMILIES)) {
+    families.forEach(numbers => {
+      const indexes = selected.flatMap((row,index) => row?.group===group && numbers.includes(row.number) && !excluded.has(index) ? [index] : []);
+      keepHighest(indexes,1,`${group} salto body/regrasp variations`);
+    });
+  }
+  // Repeating the same salto code is also a variation of the same element.
+  const sameSalto = new Map();
+  selected.forEach((row,index) => {
+    if (!row || excluded.has(index) || !/salto|Belle/i.test(row.name)) return;
+    const key = `${row.group}.${row.number}`;
+    if (!sameSalto.has(key)) sameSalto.set(key,[]);
+    sameSalto.get(key).push(index);
+  });
+  for (const indexes of sameSalto.values()) keepHighest(indexes,1,'Same salto element');
+  for (const limit of PARALLEL_HANDSTAND_LIMITS) {
+    const indexes = selected.flatMap((row,index) => row?.group===limit.group && limit.numbers.includes(row.number) && !excluded.has(index) ? [index] : []);
+    keepHighest(indexes,2,limit.label);
+  }
+  const eligible = selected.map((row,index) => excluded.has(index) ? undefined : row);
+  const used = new Set(eligible.filter(Boolean).map(row => row.group));
+  const difficulty = eligible.reduce((total,row) => total+(row?.value || 0),0);
+  let groupCredit = dismountCredit(eligible[7]);
+  for (const group of ['I','II','III']) {
+    const matches = eligible.slice(0,7).filter(row => row?.group===group);
+    if (matches.length) groupCredit += group==='I' || matches.some(row=>row.value>=0.4) ? 0.5 : 0.3;
+  }
+  return {selected,eligible,excluded,messages,used,difficulty,groupCredit,isJunior,
+    invalidJunior:selected.some(row=>isJunior&&row?.juniorProhibited)};
+}
+function renderParallelBars(g) {
+  const panel = $('exercisePanel');
+  const values = g.exercises['Parallel Bars'];
+  const score = parallelBarsScore(g);
+  const {selected,excluded,messages,used,difficulty,groupCredit,isJunior,invalidJunior} = score;
+  const missing = used.size < 4;
+  panel.classList.toggle('missing-groups', missing || invalidJunior || excluded.size > 0);
+  const cards = values.map((entry, index) => {
+    const group = index === 7 ? 'IV' : ['I', 'II', 'III'].includes(entry?.group) ? entry.group : '';
+    const current = selected[index];
+    const groups = index === 7 ? ['IV'] : ['I', 'II', 'III'];
+    const options = PARALLEL_BARS_ROWS.filter(row => row.group === group)
+      .sort((a, b) => a.value - b.value || a.number - b.number)
+      .map(row => `<option value="${row.number}" ${current?.number === row.number ? 'selected' : ''} ${isJunior && row.juniorProhibited ? 'disabled' : ''}>${row.number}. ${esc(row.name)} · ${row.letter} (${row.value.toFixed(1)})${row.juniorProhibited ? ' · Prohibited for juniors' : ''}</option>`).join('');
+    return `<article class="floor-card">
+      <div class="floor-card-head"><strong>Element ${index+1}${index===7?' · Dismount':''}</strong><span>${current ? current.letter+' · '+current.value.toFixed(1) : '—'}${excluded.has(index)?' · Not counted':''}</span></div>
+      <label class="element-label" for="pbGroup${index}">Element Group</label>
+      <select id="pbGroup${index}" data-pb-group="${index}" ${index===7?'disabled':''}>
+        ${index===7?'':'<option value="">Choose group</option>'}
+        ${groups.map(key=>`<option value="${key}" ${key===group?'selected':''}>${key} · ${esc(PARALLEL_BARS_GROUPS[key])}</option>`).join('')}
+      </select>
+      <label class="element-label" for="pbElement${index}">Element</label>
+      <select id="pbElement${index}" data-pb-element="${index}" ${group?'':'disabled'}>
+        <option value="">Choose element</option>${options}
+      </select>
+    </article>`;
+  }).join('');
+  panel.innerHTML = `<div class="score-strip">
+    <div class="score-box"><small>Element difficulty</small><strong>${difficulty.toFixed(1)}</strong></div>
+    <div class="score-box"><small>Element groups</small><strong>${used.size}/4</strong></div>
+    <div class="score-box"><small>Group credit</small><strong>${groupCredit.toFixed(1)}</strong></div><div class="score-box base-d-score"><small>Base D score</small><strong>${(difficulty+groupCredit).toFixed(1)}</strong></div>
+    <div class="score-box"><small>Selected</small><strong>${selected.filter(Boolean).length}/8</strong></div>
+  </div>
+  ${missing?'<div class="group-error" role="alert">Missing some element groups</div>':''}
+  ${invalidJunior?'<div class="group-error" role="alert">Exercise contains an element prohibited for juniors. Replace it to count its difficulty.</div>':''}
+  ${messages.length?`<div class="hybrid-alerts">${messages.map(message=>`<div class="incomplete-tag">${esc(message)}</div>`).join('')}</div>`:''}
+  <div class="notice">Base D includes counting element difficulty and group credit.</div>
+  <div class="floor-grid">${cards}</div>`;
+  panel.querySelectorAll('[data-pb-group]').forEach(control => {
+    control.onchange = () => {
+      values[Number(control.dataset.pbGroup)] = control.value ? {group: control.value, number: null} : null;
+      changed();
+      renderEditor();
+    };
+  });
+  panel.querySelectorAll('[data-pb-element]').forEach(control => {
+    control.onchange = () => {
+      const index = Number(control.dataset.pbElement);
+      const group = index === 7 ? 'IV' : values[index]?.group;
+      values[index] = {group, number: control.value ? Number(control.value) : null};
+      changed();
+      renderEditor();
+    };
+  });
+}
+// High Bar special repetitions and CV table supplied by the user.
+const HIGH_BAR_ADLER = [63,64,65,70,76];
+const HIGH_BAR_GRIP_FAMILIES = {
+  I: [[14,15], [37,56], [51,52]],
+  III: [[40,41], [65,76], [106,107]]
+};
+const HIGH_BAR_FLIGHT_STYLES = [
+  {name:'Tkatchev / Piatti',numbers:[15,16,18,21,23,28,29,34,36,51]},
+  {name:'Kovacs',numbers:[82,83,88,89,90,95,96,102,108]},
+  {name:'Gienger',numbers:[57,58,60]},
+  {name:'Jäger',numbers:[39,40,41,42,48]},
+  {name:'Markelov',numbers:[2,3,6,9,26,32]},
+  {name:'Forward saltos over the bar',numbers:[65,66,72,78,84]}
+];
+function highBarConnectionResult(left,right,link,leftCounts=true,rightCounts=true) {
+  if (!link?.connected) return {bonus:0,flightPair:false,reason:'Not connected'};
+  if (!left || !right) return {bonus:0,flightPair:false,reason:'Choose both elements'};
+  if (!leftCounts || !rightCounts) return {bonus:0,flightPair:false,reason:'Both elements must count for difficulty'};
+  const bothFlight = left.group==='II' && right.group==='II';
+  if (bothFlight) {
+    const low=Math.min(left.value,right.value), high=Math.max(left.value,right.value);
+    const flightPair=low>=0.3;
+    if (low>=0.4 && high>=0.5) return {bonus:0.2,flightPair,reason:'Flight D or higher + E or higher'};
+    if (low>=0.3 && high>=0.4) return {bonus:0.1,flightPair,reason:'Flight C + D or higher, or D + D'};
+    return {bonus:0,flightPair,reason:flightPair?'C + C flight connection qualifies for a fifth flight':'Flight difficulties do not qualify'};
+  }
+  const flight=left.group==='II'?left:right.group==='II'?right:null;
+  const swing=flight===left?right:left;
+  if (flight && ['I','III'].includes(swing.group) && swing.value>=0.4) {
+    if (flight.value>=0.5) return {bonus:0.2,flightPair:false,reason:'Group I / III D or higher + flight E or higher'};
+    if (flight.value>=0.4) return {bonus:0.1,flightPair:false,reason:'Group I / III D or higher + flight D'};
+  }
+  return {bonus:0,flightPair:false,reason:'This connection does not qualify'};
+}
+function highBarScore(g) {
+  const values=g.exercises['High Bar'] || [];
+  const settings=normalizeHighBarSettings(g.highBarSettings);
+  const isJunior=/\b(?:junior\w*|jr)\b/i.test(g.category || '');
+  const selected=Array.from({length:8},(_,index)=>{
+    const entry=values[index];
+    const groups=index===7?['IV']:['I','II','III'];
+    return HIGH_BAR_ROWS.find(row=>row.group===entry?.group && row.number===entry?.number && groups.includes(row.group));
+  });
+  const excluded=new Set(), messages=[];
+  selected.forEach((row,index)=>{if(isJunior&&row?.juniorProhibited)excluded.add(index)});
+  const keepHighest=(indexes,maximum,label)=>{
+    if(indexes.length<=maximum)return;
+    const ordered=[...indexes].sort((a,b)=>selected[b].value-selected[a].value || a-b);
+    ordered.slice(maximum).forEach(index=>{
+      excluded.add(index);
+      messages.push(`Element ${index+1}: ${label} — not counted; ${maximum===1?'only the highest difficulty grip variation counts':'only the two highest difficulties count'}.`);
+    });
+  };
+  for(const [group,families] of Object.entries(HIGH_BAR_GRIP_FAMILIES))families.forEach(numbers=>{
+    keepHighest(selected.flatMap((row,index)=>row?.group===group&&numbers.includes(row.number)&&!excluded.has(index)?[index]:[]),1,'Turning element grip variations');
+  });
+  // Multiple grip versions catalogued under the same turning-element code also count once.
+  const repeatedTurns=new Map();
+  selected.forEach((row,index)=>{
+    if(!row||excluded.has(index)||!/turn|pirouette/i.test(row.name))return;
+    const key=`${row.group}.${row.number}`;
+    if(!repeatedTurns.has(key))repeatedTurns.set(key,[]);
+    repeatedTurns.get(key).push(index);
+  });
+  for(const indexes of repeatedTurns.values())keepHighest(indexes,1,'Same turning element');
+  keepHighest(selected.flatMap((row,index)=>row?.group==='III'&&HIGH_BAR_ADLER.includes(row.number)&&!excluded.has(index)?[index]:[]),2,'Adler type elements');
+  const candidates=selected.flatMap((row,index)=>row&&!excluded.has(index)?[index]:[]);
+  const evaluate=indexes=>{
+    const counted=new Set(indexes);
+    const links=settings.connections.map((link,index)=>highBarConnectionResult(selected[index],selected[index+1],link,counted.has(index),counted.has(index+1)));
+    const fifthFlight=links.some(link=>link.flightPair);
+    const flightCount=indexes.filter(index=>selected[index].group==='II').length;
+    if(flightCount>(fifthFlight?5:4))return null;
+    for(const style of HIGH_BAR_FLIGHT_STYLES){
+      if(indexes.filter(index=>selected[index].group==='II'&&style.numbers.includes(selected[index].number)).length>2)return null;
+    }
+    const difficulty=indexes.reduce((sum,index)=>sum+Math.round(selected[index].value*10),0);
+    let credit=counted.has(7)?Math.round(dismountCredit(selected[7])*10):0;
+    for(const group of ['I','II','III']){
+      const matches=indexes.filter(index=>selected[index].group===group);
+      if(matches.length)credit+=group==='I'||matches.some(index=>selected[index].value>=0.4)?5:3;
+    }
+    const connection=links.reduce((sum,link)=>sum+Math.round(link.bonus*10),0);
+    return {links,fifthFlight,flightCount,difficulty:difficulty/10,groupCredit:credit/10,connection:connection/10,baseD:(difficulty+credit+connection)/10};
+  };
+  // Maximise Base D under overlapping style, flight-count and connection constraints.
+  let best=[], bestResult=evaluate([]);
+  for(let mask=0;mask<(1<<candidates.length);mask++){
+    const indexes=candidates.filter((_,bit)=>mask&(1<<bit));
+    const result=evaluate(indexes);
+    if(!result)continue;
+    if(result.baseD>bestResult.baseD || (result.baseD===bestResult.baseD && (indexes.length>best.length || (indexes.length===best.length && result.difficulty>bestResult.difficulty)))){
+      best=indexes;bestResult=result;
+    }
+  }
+  for(const index of candidates)if(!best.includes(index)){
+    excluded.add(index);
+    const row=selected[index];
+    const style=row.group==='II'?HIGH_BAR_FLIGHT_STYLES.find(style=>style.numbers.includes(row.number)):null;
+    const styleFull=style&&best.filter(other=>selected[other].group==='II'&&style.numbers.includes(selected[other].number)).length>=2;
+    messages.push(`Element ${index+1}: not counted. ${styleFull?'Maximum two '+style.name+' style flights.':bestResult.fifthFlight?'Maximum five flights, with a counted C+C or higher flight connection.':'Maximum four flights without a counted C+C or higher flight connection.'}`);
+  }
+  const eligible=selected.map((row,index)=>excluded.has(index)?undefined:row);
+  const used=new Set(eligible.filter(Boolean).map(row=>row.group));
+  return {...bestResult,selected,eligible,excluded,messages,used,settings,isJunior,
+    invalidJunior:selected.some(row=>isJunior&&row?.juniorProhibited)};
+}
+function renderHighBar(g) {
+  const panel=$('exercisePanel');
+  const values=g.exercises['High Bar'];
+  const score=highBarScore(g);
+  const {selected,excluded,messages,used,difficulty,groupCredit,connection,baseD,settings,isJunior,invalidJunior}=score;
+  g.highBarSettings=settings;
+  const missing=used.size<4;
+  panel.classList.toggle('missing-groups',missing||invalidJunior||excluded.size>0);
+  const cards=values.map((entry,index)=>{
+    const group=index===7?'IV':['I','II','III'].includes(entry?.group)?entry.group:'';
+    const current=selected[index];
+    const groups=index===7?['IV']:['I','II','III'];
+    const options=HIGH_BAR_ROWS.filter(row=>row.group===group).sort((a,b)=>a.value-b.value||a.number-b.number)
+      .map(row=>`<option value="${row.number}" ${current?.number===row.number?'selected':''} ${isJunior&&row.juniorProhibited?'disabled':''}>${row.number}. ${esc(row.name)} · ${row.letter} (${row.value.toFixed(1)})</option>`).join('');
+    const card=`<article class="floor-card">
+      <div class="floor-card-head"><strong>Element ${index+1}${index===7?' · Dismount':''}</strong><span>${current?current.letter+' · '+current.value.toFixed(1):'—'}${excluded.has(index)?' · Not counted':''}</span></div>
+      <label class="element-label" for="hbGroup${index}">Element Group</label>
+      <select id="hbGroup${index}" data-hb-group="${index}" ${index===7?'disabled':''}>${index===7?'':'<option value="">Choose group</option>'}
+        ${groups.map(key=>`<option value="${key}" ${key===group?'selected':''}>${key} · ${esc(HIGH_BAR_GROUPS[key])}</option>`).join('')}</select>
+      <label class="element-label" for="hbElement${index}">Element</label>
+      <select id="hbElement${index}" data-hb-element="${index}" ${group?'':'disabled'}><option value="">Choose element</option>${options}</select>
+    </article>`;
+    if(index===7)return card;
+    const link=settings.connections[index], result=score.links[index];
+    return card+`<div class="floor-connection">
+      <button id="hbConnect${index}" class="${link.connected?'primary':'secondary'}" data-hb-connect="${index}" aria-pressed="${link.connected}" aria-label="Connect High Bar elements ${index+1} and ${index+2}">${link.connected?'Connected':'Connect'} ${index+1} ↔ ${index+2}</button>
+      ${link.connected?`<span class="connection-result" role="status">+${result.bonus.toFixed(1)} · ${esc(result.reason)}</span>`:''}
+    </div>`;
+  }).join('');
+  panel.innerHTML=`<div class="score-strip floor-score-strip">
+    <div class="score-box"><small>Element difficulty</small><strong>${difficulty.toFixed(1)}</strong></div>
+    <div class="score-box"><small>Element groups</small><strong>${used.size}/4</strong></div>
+    <div class="score-box"><small>Group credit</small><strong>${groupCredit.toFixed(1)}</strong></div>
+    <div class="score-box"><small>Connection</small><strong>${connection.toFixed(1)}</strong></div>
+    <div class="score-box base-d-score"><small>Base D score</small><strong>${baseD.toFixed(1)}</strong></div>
+    <div class="score-box"><small>Selected</small><strong>${selected.filter(Boolean).length}/8</strong></div>
+  </div>
+  ${missing?'<div class="group-error" role="alert">Missing some element groups</div>':''}
+  ${invalidJunior?'<div class="group-error" role="alert">Exercise contains an element prohibited for juniors.</div>':''}
+  ${messages.length?`<div class="hybrid-alerts">${messages.map(message=>`<div class="incomplete-tag">${esc(message)}</div>`).join('')}</div>`:''}
+  <div class="notice">Base D = counting element difficulty + group credit + connection bonus.</div>
+  <div class="status">Counting flights: ${score.flightCount}/${score.fifthFlight?5:4}${score.fifthFlight?' · C+C or higher flight connection':''}</div>
+  <div class="floor-grid">${cards}</div>`;
+  const resetLinks=index=>{
+    for(const linkIndex of [index-1,index])if(linkIndex>=0&&linkIndex<7)settings.connections[linkIndex]={connected:false};
+  };
+  panel.querySelectorAll('[data-hb-group]').forEach(control=>control.onchange=()=>{
+    const index=Number(control.dataset.hbGroup);
+    values[index]=control.value?{group:control.value,number:null}:null;
+    resetLinks(index);changed();renderEditor();
+  });
+  panel.querySelectorAll('[data-hb-element]').forEach(control=>control.onchange=()=>{
+    const index=Number(control.dataset.hbElement);
+    values[index]={group:index===7?'IV':values[index]?.group,number:control.value?Number(control.value):null};
+    resetLinks(index);changed();renderEditor();
+  });
+  panel.querySelectorAll('[data-hb-connect]').forEach(control=>control.onclick=()=>{
+    const index=Number(control.dataset.hbConnect);
+    settings.connections[index]={connected:!settings.connections[index].connected};
+    changed();renderEditor();
+  });
+}
+const APPARATUS_CODES = ['FX', 'PH', 'SR', 'VT', 'PB', 'HB'];
+
+function emptyWorkspace() {
+  const catalogs = {
+    Floor: Object.keys(GROUPS).reduce((count, group) => count + floorOptions(group).length, 0),
+    'Pommel Horse': POMMEL_ROWS.length,
+    Rings: RINGS_ROWS.length,
+    Vault: VAULT_ROWS.length,
+    'Parallel Bars': PARALLEL_BARS_ROWS.length,
+    'High Bar': HIGH_BAR_ROWS.length
+  };
+  const rows = APPARATUS.map((name, index) => `<tr>
+    <td><span class="apparatus-code">${APPARATUS_CODES[index]}</span>${name}</td>
+    <td>${name === 'Vault' ? '1–2' : '8'}</td>
+    <td>${catalogs[name] ?? 'Pending'}</td>
+  </tr>`).join('');
+  return `<section class="empty-start">
+    <div><h2>Create your first athlete</h2><p>Add a profile to select apparatus and build an exercise.</p></div>
+    <button class="primary" id="startAthlete">Add athlete</button>
+  </section>
+  <section aria-labelledby="referenceHeading"><h2 id="referenceHeading">Apparatus reference</h2>
+    <table class="reference-table" aria-labelledby="referenceHeading"><thead><tr>
+      <th scope="col">Apparatus</th><th scope="col">Positions</th><th scope="col">Catalog entries</th>
+    </tr></thead><tbody>${rows}</tbody></table>
+  </section>`;
+}
+
+function renderEditor() {
+  const focused = document.activeElement;
+  const control = focused?.id || '';
+  const key = focused instanceof HTMLElement && Object.keys(focused.dataset)[0];
+  const value = key && focused.dataset[key];
+  const restoreFocus = $('editor').contains(focused);
+  const openDetails = Array.from($('editor').querySelectorAll('details[open][id]')).map(detail => detail.id);
+  paintEditor();
+  openDetails.forEach(id => {if ($(id)) $(id).open = true;});
+  if (restoreFocus) {
+    const next = control ? $(control) : Array.from($('editor').querySelectorAll('button, input, select'))
+      .find(element => key && element.dataset[key] === value);
+    next?.focus({preventScroll:true});
+  }
+}
+
+function paintEditor(){const g=gymnast();
+  $('contextLabel').textContent = g ? 'Athlete profile' : 'Men’s artistic gymnastics';
+  $('workspaceTitle').textContent = g ? g.name || 'Unnamed gymnast' : 'Athlete workspace';
+  if(!g){$('editor').innerHTML=emptyWorkspace();$('startAthlete').onclick=addGymnast;return}
+g.apparatus||=[];g.exercises||={};$('editor').innerHTML=`<div class="profile-grid"><div class="field"><label for="athleteName">Gymnast</label><input id="athleteName" value="${esc(g.name)}" placeholder="Full name"></div><div class="field"><label for="gender">Gender</label><select id="gender"><option ${g.gender==='Male'?'selected':''}>Male</option><option ${g.gender==='Female'?'selected':''}>Female</option><option ${g.gender==='Other'?'selected':''}>Other</option></select></div><div class="field"><label for="birthDate">Date of birth</label><input id="birthDate" type="date" value="${esc(g.birthDate)}"></div><div class="field"><label for="category">Category</label><input id="category" value="${esc(g.category)}" placeholder="Competition category"></div></div><section class="apparatus-picker"><h2>Assigned apparatus</h2><div class="apparatus-options">${APPARATUS.map(a=>`<label class="apparatus-option"><input type="checkbox" data-apparatus="${a}" ${g.apparatus.includes(a)?'checked':''}>${a}</label>`).join('')}</div></section><div class="exercise-heading"><h2>Exercise</h2><div class="apparatus-tabs" role="group" aria-label="Exercise apparatus">${g.apparatus.map(a=>`<button class="${a===g.activeApparatus?'primary':'secondary'}" data-tab="${a}" aria-pressed="${a===g.activeApparatus}">${a}</button>`).join('')||'<span class="status">Select one or more apparatus to add exercises.</span>'}</div></div><div id="exercisePanel"></div>`;
+  const saveField=(id,key)=>$(id).onchange=e=>{g[key]=e.target.value;if(key==='name')$('workspaceTitle').textContent=g.name||'Unnamed gymnast';changed();renderAthletes();if(key==='category'&&g.activeApparatus==='Floor')renderEditor();if(key==='category'&&g.activeApparatus==='Rings')renderRings(g);if(key==='category'&&g.activeApparatus==='Parallel Bars')renderParallelBars(g)};saveField('athleteName','name');saveField('gender','gender');saveField('birthDate','birthDate');saveField('category','category');
+  document.querySelectorAll('[data-apparatus]').forEach(box=>box.onchange=()=>{const a=box.dataset.apparatus;if(box.checked){if(!g.apparatus.includes(a))g.apparatus.push(a);g.exercises[a]||=Array(a==='Vault'?2:8).fill(null);g.activeApparatus=a}else{g.apparatus=g.apparatus.filter(x=>x!==a);if(g.activeApparatus===a)g.activeApparatus=g.apparatus[0]||null}changed();renderEditor();renderAthletes()});
+  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{g.activeApparatus=b.dataset.tab;if(!window.projectFiles)changed();renderEditor()});const active=g.activeApparatus&&g.apparatus.includes(g.activeApparatus)?g.activeApparatus:g.apparatus[0];g.activeApparatus=active;if(!active)return;
+  if(active==='Vault'){
+    const panel=$('exercisePanel'); panel.innerHTML=vaultExercise(g);
+    $('secondAllowed').onchange=e=>{state.vaultSecondAllowed=e.target.checked;changed();renderEditor()};
+    if($('addSecondVault'))$('addSecondVault').onclick=()=>{g.vaultSettings.secondAdded=true;changed();renderEditor()};
+    if($('removeSecondVault'))$('removeSecondVault').onclick=()=>{g.vaultSettings.secondAdded=false;changed();renderEditor()};
+    panel.querySelectorAll('[data-vgroup]').forEach(el=>el.onchange=()=>{g.exercises.Vault[Number(el.dataset.vgroup)]=el.value?{group:el.value,number:null}:null;changed();renderEditor()});
+    panel.querySelectorAll('[data-vault]').forEach(el=>el.onchange=()=>{const i=Number(el.dataset.vault),group=g.exercises.Vault[i]?.group;g.exercises.Vault[i]={group,number:el.value?Number(el.value):null};changed();renderEditor()});
+    return;
+  }
+  if(active==='High Bar'){
+    renderHighBar(g);
+    return;
+  }
+  if(active==='Parallel Bars'){
+    renderParallelBars(g);
+    return;
+  }
+  if(active==='Rings'){
+    renderRings(g);
+    return;
+  }
+  if(active==='Pommel Horse'){
+    const panel=$('exercisePanel');panel.innerHTML=pommelExercise(g);
+    const score=pommelScore(g);
+    panel.classList.toggle('missing-groups',score.used.size<4);
+    bindPommelControls(g,panel);
+    return;
+  }
+  $('exercisePanel').innerHTML=active==='Floor'?floorExercise(g):`<div class="notice"><strong>${active} · 8 elements</strong><br>The element catalog is pending.</div><div class="floor-grid">${Array.from({length:8},(_,i)=>`<article class="floor-card"><div class="floor-card-head"><strong>Element ${i+1}</strong><span>Database pending</span></div><select disabled aria-label="${esc(active)} element ${i+1}"><option>Waiting for ${esc(active)} database</option></select></article>`).join('')}</div>`;
+  const panel=$('exercisePanel');
+  const completeGroups=active==='Floor'?floorScore(g).groupsUsed.size:0;
+  panel.classList.toggle('missing-groups',completeGroups<(active==='Floor'?4:5));
+  if(active!=='Floor')panel.insertAdjacentHTML('afterbegin','<div class="score-strip"><div class="score-box"><small>Element groups</small><strong>0/5</strong></div><div class="score-box"><small>Group credit</small><strong>—</strong><small>Catalog pending</small></div></div><div class="group-error" role="alert">Missing some element groups</div>');
+  if(active==='Floor') bindFloorControls(g, panel);
+}
+const LOCAL_PROJECT_KEY='gymnastics-project';
+let localProjectSaved=false;
+function projectPayload(){return {gymnasts:state.gymnasts,selectedId,vaultSecondAllowed:state.vaultSecondAllowed}}
+function decodeProject(raw){
+  if(!raw||typeof raw!=='object'||Array.isArray(raw))throw new Error('This file is not a valid Gymnastics Coach backup.');
+  let data=raw;
+  if(raw.format!==undefined){
+    if(raw.format!=='artistic-gymnastics-project'||raw.version!==1)throw new Error('Unsupported backup format or version.');
+    data=raw.data;
+  }
+  if(!data||typeof data!=='object'||Array.isArray(data)||!Array.isArray(data.gymnasts))throw new Error('The backup must contain an athlete list.');
+  if(data.gymnasts.length>500)throw new Error('The backup contains too many athletes (maximum 500).');
+  if(data.selectedId!==undefined&&data.selectedId!==null&&typeof data.selectedId!=='string')throw new Error('The selected athlete ID is invalid.');
+  const allowedApparatus=new Set(APPARATUS), ids=new Set();
+  for(const [index,g] of data.gymnasts.entries()){
+    if(!g||typeof g!=='object'||Array.isArray(g))throw new Error(`Athlete ${index+1} is invalid.`);
+    for(const key of ['id','name','gender','birthDate','category'])if(g[key]!==undefined&&typeof g[key]!=='string')throw new Error(`Athlete ${index+1} has an invalid ${key} field.`);
+    if(g.id&&ids.has(g.id))throw new Error(`Duplicate athlete ID: ${g.id}.`);
+    if(g.id)ids.add(g.id);
+    if(g.apparatus!==undefined&&(!Array.isArray(g.apparatus)||g.apparatus.some(a=>!allowedApparatus.has(a))))throw new Error(`Athlete ${index+1} has an invalid apparatus list.`);
+    if(g.exercises!==undefined&&(!g.exercises||typeof g.exercises!=='object'||Array.isArray(g.exercises)))throw new Error(`Athlete ${index+1} has invalid exercise data.`);
+    if(g.elements!==undefined&&!Array.isArray(g.elements))throw new Error(`Athlete ${index+1} has invalid legacy exercise data.`);
+    for(const key of ['floorSettings','highBarSettings','ringsSettings','vaultSettings'])if(g[key]!==undefined&&(!g[key]||typeof g[key]!=='object'||Array.isArray(g[key])))throw new Error(`Athlete ${index+1} has invalid settings.`);
+  }
+  if(data.vaultSecondAllowed!==undefined&&typeof data.vaultSecondAllowed!=='boolean')throw new Error('Vault settings are invalid.');
+  const gymnasts=data.gymnasts.map(g=>normalizeGymnast(g,data.category||''));
+  const selectedId=gymnasts.some(g=>g.id===data.selectedId)?data.selectedId:gymnasts[0]?.id||null;
+  return {state:{gymnasts,vaultSecondAllowed:!!data.vaultSecondAllowed},selectedId};
+}
+function persistLocalProject(nextState=projectPayload()){
+  try{localStorage.setItem(LOCAL_PROJECT_KEY,JSON.stringify(nextState));localProjectSaved=true;return true}
+  catch(error){localProjectSaved=false;console.error('Local project could not be saved.',error);return false}
+}
+function renderStatus(){
+  if(window.projectFiles){$('projectStatus').textContent=currentFile?currentFile.split(/[\\/]/).pop():'Unsaved local project';$('privacyNote').hidden=true;return}
+  $('openProject').textContent='Import backup…';$('saveAs').textContent='Export backup';$('saveProject').hidden=true;
+  $('projectStatus').textContent=localProjectSaved?'Saved on this device · not synced':'Data stays on this device · not synced';
+}
+function render(){renderAthletes();renderEditor();renderStatus()}
+function changed(){if(window.projectFiles)window.projectFiles.markDirty();else if(!persistLocalProject())$('projectStatus').textContent='Could not save locally · export a backup';else $('projectStatus').textContent='Saved on this device · not synced'}
+function acceptProject(project){
+  const decoded=decodeProject(project.data);
+  if(!window.projectFiles&&!persistLocalProject({...decoded.state,selectedId:decoded.selectedId}))throw new Error('The backup is valid, but this browser could not store it. Export or make space before replacing your current project.');
+  state=decoded.state;selectedId=decoded.selectedId;currentFile=project.filePath||'';render();
+}
+function browserOpen(){return new Promise((resolve,reject)=>{const input=document.createElement('input');input.type='file';input.accept='.gymproj,.json,application/json';input.onchange=async()=>{try{const file=input.files?.[0];if(!file)return resolve(null);if(file.size>5*1024*1024)throw new Error('Backup is larger than 5 MB.');const raw=JSON.parse(await file.text());decodeProject(raw);if(!confirm('Import this backup and replace the project currently stored on this device?'))return resolve(null);const data=raw.format==='artistic-gymnastics-project'?raw.data:raw;resolve({filePath:file.name,data})}catch(error){reject(error)}};input.oncancel=()=>resolve(null);input.click()})}
+function browserSave(data){const name=`Gymnastics Coach backup ${new Date().toISOString().slice(0,10)}.json`;const backup={format:'artistic-gymnastics-project',version:1,savedAt:new Date().toISOString(),data};const blob=new Blob([JSON.stringify(backup,null,2)+'\n'],{type:'application/json'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);return {filePath:name}}
+async function fileAction(action){try{if(action==='open'){const p=window.projectFiles?await window.projectFiles.open():await browserOpen();if(p)acceptProject(p)}if(action==='save'||action==='save-as'){const data=projectPayload();const p=window.projectFiles?(action==='save'?await window.projectFiles.save(data):await window.projectFiles.saveAs(data)):browserSave(data);if(p)currentFile=p.filePath;render()}}catch(error){alert(error.message)}}
+function addGymnast(){const g=normalizeGymnast({id:newId(),gender:'Male',apparatus:[],exercises:{}});state.gymnasts.push(g);selectedId=g.id;changed();render();$('athleteName')?.focus()}
+$('addGymnast').onclick=addGymnast;$('openProject').onclick=()=>fileAction('open');$('saveProject').onclick=()=>fileAction('save');$('saveAs').onclick=()=>fileAction('save-as');if(!window.projectFiles){try{const saved=JSON.parse(localStorage.getItem(LOCAL_PROJECT_KEY)||'null');if(saved){const decoded=decodeProject(saved);state=decoded.state;selectedId=decoded.selectedId;localProjectSaved=true}}catch(error){console.error('Saved project could not be loaded.',error);localProjectSaved=false}}window.projectFiles?.onMenuAction(fileAction);render();
+
+</script>
+<script>
+'use strict';
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', {scope:'./'}).catch(() => {}));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+{
+  "name": "artistic-gymnastics-coach",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local men's artistic gymnastics coach project with Floor exercise editor",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist:mac": "electron-builder --mac dmg zip",
+    "build:web": "node scripts/build-web.mjs"
+  },
+  "devDependencies": {
+    "electron": "^38.2.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "it.artisticgymnastics.coach",
+    "productName": "Artistic Gymnastics Coach",
+    "asar": true,
+    "files": [
+      "index.html",
+      "appearance.js",
+      "design-system.css",
+      "renderer.js",
+      "pommel.js",
+      "vault.js",
+      "main.cjs",
+      "preload.cjs",
+      "package.json"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "mac": {
+      "category": "public.app-category.sports",
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    }
+  }
+}
